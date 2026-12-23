@@ -114,10 +114,10 @@ if __name__ == "__main__":
     a = ap.parse_args()
     text = build()
     if a.check:
-        if not OUT.exists() or OUT.read_text() != text:
+        if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
             print("results/runs/HEADLINE.md is out of date: run python -m engine.report_from_summaries")
             sys.exit(1)
         print("HEADLINE.md up to date")
     else:
-        OUT.write_text(text)
+        OUT.write_text(text, encoding="utf-8")
         print(f"wrote {OUT.relative_to(ROOT)}")
