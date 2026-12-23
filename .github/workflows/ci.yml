@@ -18,6 +18,8 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run pytest
         run: python -m pytest -q
+      - name: Check headline tables match committed summaries
+        run: python -m engine.report_from_summaries --check
 
   web-tests-and-build:
     runs-on: ubuntu-latest
