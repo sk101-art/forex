@@ -107,7 +107,7 @@ export default function HomePage() {
         <Card className="border-[var(--accent)]/40 bg-[var(--elev-2)] p-4">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-2">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-text,var(--accent))]">
                 Quick guide (3 steps)
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs text-[var(--text-muted)]">
@@ -119,7 +119,7 @@ export default function HomePage() {
                 </div>
                 <div>
                   <strong className="text-[var(--text)]">3. Proof:</strong> Every hit-rate claim links directly to live &amp; 2023–2025 results on{" "}
-                  <Link href="/track-record" className="text-[var(--accent)] hover:underline">
+                  <Link href="/track-record" className="text-[var(--accent-text,var(--accent))] underline underline-offset-2">
                     Track record
                   </Link>.
                 </div>
@@ -262,7 +262,7 @@ export default function HomePage() {
             <h2 className="text-sm font-medium">
               Move vs. trading cost today ({selectedPair} · {heatmapToday[0]?.dow} UTC)
             </h2>
-            <Link href="/best-time" className="text-xs text-[var(--accent)] hover:underline">
+            <Link href="/best-time" className="text-xs text-[var(--accent-text,var(--accent))] underline underline-offset-2">
               Full week heatmap →
             </Link>
           </div>

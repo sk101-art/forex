@@ -10,11 +10,12 @@
   --elev-3: #1F242D;
   --border: #232830;
   --text: #E8EAED;
-  --text-muted: #8B93A1;
-  --accent: #4C8DFF;
-  --ok: #2FBF71;
-  --warn: #F5A524;
-  --bad: #F04D4D;
+  --text-muted: #9BA3B0;
+  --accent: #2563EB;
+  --accent-text: #7FB0FF;
+  --ok: #4ADE80;
+  --warn: #FBBF24;
+  --bad: #F87171;
   --band-ours: rgba(76, 141, 255, 0.18);
   --band-ours-fade: rgba(76, 141, 255, 0.04);
   --band-atr: #8B93A1;

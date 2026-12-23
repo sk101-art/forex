@@ -148,7 +148,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               size="sm"
               variant="secondary"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search pairs (Ctrl+K)"
+              title="Search pairs (Ctrl+K)"
             >
               <Search className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Pairs</span>
@@ -266,7 +266,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <p>
             Information only, not financial advice. Forecasts the size of price moves, not their direction. Past hit rates do not guarantee future results. Trading currencies carries risk of loss.
           </p>
-          <Link href="/methodology" className="text-[var(--accent)] hover:underline shrink-0">
+          <Link href="/methodology" className="text-[var(--accent-text,var(--accent))] underline underline-offset-2 shrink-0">
             Methodology &amp; limits
           </Link>
         </div>

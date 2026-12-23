@@ -82,7 +82,7 @@ export default function TrackRecordPage() {
         <button
           type="button"
           onClick={() => setGuideOpen((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text,var(--accent))] hover:underline cursor-pointer"
         >
           How to read this
           {guideOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -149,7 +149,7 @@ export default function TrackRecordPage() {
 
           <Card className="p-4 space-y-1">
             <div className="text-xs text-[var(--text-muted)]">News-hour one-sided stop-out reduction</div>
-            <div className="text-2xl font-semibold tabular-nums text-[var(--accent)]">
+            <div className="text-2xl font-semibold tabular-nums text-[var(--accent-text,var(--accent))]">
               {ciStopNews ? `+${ciStopNews.estimate.toFixed(1)}%` : "+77.3%"}
             </div>
             <div className="text-xs text-[var(--text-muted)] tabular-nums">

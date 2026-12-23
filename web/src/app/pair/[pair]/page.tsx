@@ -289,7 +289,7 @@ export default function PairPage({
                   <span className="font-mono tabular-nums">±{pf.atr_range_pips.toFixed(1)} pips</span>
                 </div>
                 <div className="pt-1">
-                  <Link href="/track-record" className="text-xs text-[var(--accent)] hover:underline">
+                  <Link href="/track-record" className="text-xs text-[var(--accent-text,var(--accent))] underline underline-offset-2">
                     Verify 2023–2025 hit rates →
                   </Link>
                 </div>
@@ -397,7 +397,7 @@ export default function PairPage({
                 <span className="text-[var(--text-muted)]">
                   Chance to reach {formatPrice(pair, customLevel!)} ({touchSide === "up" ? "above" : "below"}, {distPips.toFixed(1)} pips)
                 </span>
-                <span className="font-mono text-sm font-semibold tabular-nums text-[var(--accent)]">
+                <span className="font-mono text-sm font-semibold tabular-nums text-[var(--accent-text,var(--accent))]">
                   {(touchProb * 100).toFixed(1)}%
                 </span>
               </div>

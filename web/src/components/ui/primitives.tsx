@@ -37,7 +37,7 @@ export function Badge({
 }) {
   const styles: Record<string, string> = {
     neutral: "border-[var(--border)] bg-[var(--elev-2)] text-[var(--text-muted)]",
-    accent: "border-[var(--accent)]/40 bg-[var(--accent)]/12 text-[var(--accent)]",
+    accent: "border-[var(--accent)]/40 bg-[var(--accent)]/12 text-[var(--accent-text,var(--accent))]",
     ok: "border-[var(--ok)]/40 bg-[var(--ok)]/12 text-[var(--ok)]",
     warn: "border-[var(--warn)]/40 bg-[var(--warn)]/12 text-[var(--warn)]",
     bad: "border-[var(--bad)]/40 bg-[var(--bad)]/12 text-[var(--bad)]",
