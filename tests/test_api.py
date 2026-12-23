@@ -119,3 +119,32 @@ def test_l1_l3_l4_live_replay_day(tmp_path):
     assert df2["actual_move_pips"].notna().any()
     assert df2["actual_up_pips"].notna().any()
     assert df2["actual_dn_pips"].notna().any()
+
+
+def test_l1_fx_vol_lab_parity():
+    """L1: live forecaster calls fx_vol_lab.py directly and matches within 1e-6 on a replayed day."""
+    import numpy as np
+    import pandas as pd
+    from engine.api.forecaster import _bars_to_series, forecast_pair_from_bars
+    from engine.engine_helpers import pip_size
+    from engine.fx_vol_lab import fit_and_forecast_from_series
+
+    df = pd.read_parquet("download/EURUSD_M1_2020_2025.parquet")
+    df = df.loc["2024-01-01":"2024-02-15"].copy()
+    oos_start = "2024-02-01"
+
+    mid, spr, hi, lo = _bars_to_series(df)
+    _, _, live_lab = fit_and_forecast_from_series(
+        {"EURUSD": (mid, spr, hi, lo)}, oos_start=oos_start, H=60, events=None, include_live=True
+    )
+    lv = live_lab["EURUSD"]
+    mid_now = float(lv["F_live"]["mid"].iloc[0])
+    to_pips = mid_now / 1e4 / pip_size("EURUSD")
+    lab_exp = float(np.sqrt(lv["rv_hat"])) * to_pips
+    lab_r90 = float(lv["q90"]) * lab_exp
+
+    live_fc = forecast_pair_from_bars("EURUSD", df, horizon_min=60, oos_start=oos_start)
+    for comp in ("GBM", "HAR-X rolling", "HAR", "SEWMA+cal"):
+        assert comp in live_fc["components"]
+    assert abs(live_fc["raw_expected_move_pips"] - lab_exp) < 1e-6
+    assert abs(live_fc["raw_range90_pips"] - lab_r90) < 1e-6

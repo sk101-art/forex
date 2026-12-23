@@ -17,7 +17,7 @@ Every item from `FIX_INSTRUCTIONS.md` (v1.0, 23 Dec 2026), verified against repo
 | P4 | Done | `engine/bootstrap_cis.py`, `results/runs/bootstrap_cis.csv`, `results/runs/RESULTS.md`, `web/src/app/track-record/page.tsx` | `f941222` |
 | P5 | Done | Reorganized into `engine/`, `tests/`, `results/`, `web/`; `pyproject.toml` configured | `00db842` |
 | P6 | Done | `.github/workflows/ci.yml`; `python -m pytest -q` (25 passed); `web` `npm test` (Vitest 7/7 passed across `utils.test.ts` & `math.test.ts`) & `npm run build` | `54c1782` |
-| L1 | Done | `engine/api/main.py`, `schemas.py`, `service.py`, `forecaster.py` (`run_live_step` + `/v1/forecast/latest` live mode); `tests/test_api.py::test_l1_endpoints` & `test_l1_l3_l4_live_replay_day` (6/6 passed) | HEAD |
+| L1 | Done | `engine/api/forecaster.py` (`forecast_panel_from_bars` / `forecast_pair_from_bars`) calls `engine/fx_vol_lab.py::fit_and_forecast_from_series(..., include_live=True)` directly (all `Online blend` components + `Mondrian ACI`); `tests/test_api.py::test_l1_fx_vol_lab_parity` asserts `< 1e-6` match (`python -m pytest -q`: 26 passed) | HEAD |
 | L2 | Blocked | Live 1-minute bid/ask feed adapter requires Sujay's choice of provider (OANDA, Twelve Data, or Polygon.io) and `.env` API credentials (never committed). `engine/api/service.py` & `forecaster.py` ready for feed plug-in | `b49176d` |
 | L3 | Done | `engine/api/scheduler.py` (`due_jobs`, `execute_due_jobs`, `should_rollback` 5% QLIKE guard); `tests/test_api.py::test_l3_scheduler_and_rollback` & `test_l1_l3_l4_live_replay_day` | HEAD |
 | L4 | Done | `engine/api/forecaster.py::settle_pending_outcomes` & `LiveHistoryStore` (`live/history.parquet`); `tests/test_api.py::test_l1_l3_l4_live_replay_day` replays a real day and verifies forecast write + outcome settlement | HEAD |
@@ -53,7 +53,7 @@ Every item from `FIX_INSTRUCTIONS.md` (v1.0, 23 Dec 2026), verified against repo
 | D5 | Done | Radix Tooltip + themed `Card`/`Badge`/`Button`/`Skeleton` in `primitives.tsx` | `bbbebeb` |
 | D6 | Done | `web/src/app/track-record/page.tsx` Live vs Backtest split, 95% CIs, SVG calibration plot, E2/E3 table | `bbbebeb` |
 | D7 | Done | Loading skeletons, error retry card, weekend closed status, and hidden news touch-prob state | `bbbebeb` |
-| D8 | Done | `web/tests/e2e/smoke.spec.ts` (6/6 axe WCAG 2.2 AA passed) & `snapshots.spec.ts` (16/16 screenshots at 375/768/1280/1920 px dark+light in `results/screenshots/`); Lighthouse: Home `/` Perf=71, A11y=100, BP=100; Pair `/pair/EURUSD` Perf=43, A11y=96, BP=100 | HEAD |
+| D8 | Blocked | Removed `framer-motion` from `primitives.tsx`, lazy-loaded `PairChart` (`lightweight-charts`) via `next/dynamic`, and enabled static prerendering on `/` and `/pair/[pair]`. Lighthouse scores on production build (`localhost:3001`): Home `/` Perf=**70**, A11y=**100**, BP=**100** (`TBT 3,120 ms`); Pair `/pair/EURUSD` Perf=**55**, A11y=**96**, BP=**100** (`TBT 2,250 ms`). Blocked because Performance < 90 due to main-thread `total-blocking-time` during client hydration/query execution | HEAD |
 | C1 | Done | `web/src/lib/store.ts` & `web/src/app/page.tsx` persisted watchlist star & ordering | `bbbebeb` |
 | C2 | Done | `web/src/lib/store.ts` persists balance, risk %, horizon, theme, local/UTC time | `bbbebeb` |
 | C3 | Done | `web/src/app/alerts/page.tsx` + `web/src/lib/store.ts` + `web/src/lib/math.ts::evaluateAlertTriggers` (browser `Notification` API for news≤15m, Calm→Busy, cost≥25%, drift; tested in `web/tests/unit/math.test.ts`) | HEAD |

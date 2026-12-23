@@ -78,85 +78,98 @@ class Pair:
     def cum(self, x):
         return np.r_[0.0, np.cumsum(x)]
 
-    def build(self):
+    def build(self, include_live: bool = False):
         H, t, r = self.H, self.t, self.r
         r2 = r ** 2; s = self.s
         C = {k: self.cum(v) for k, v in dict(
             r2=r2, r2d=r2 / s, r4=r ** 4, neg=r2 * (r < 0), pos=r2 * (r > 0), n=np.ones_like(r),
             bv=np.r_[0.0, np.abs(r[1:]) * np.abs(r[:-1])] * (np.pi / 2), spr=np.nan_to_num(self.spr), r=r).items()}
+        self._ewma_src = (r2, r2 / s)
+        tn = self.tn
+
+        def _features_at(o_arr, fut_arr=None):
+            e = o_arr + 1
+            def wsum(key, nbars):
+                st = np.maximum(e - nbars, 0)
+                return C[key][e] - C[key][st], C["n"][e] - C["n"][st]
+            F = pd.DataFrame(index=t[o_arr])
+            for name, m in (("1h", 60), ("4h", 240), ("1d", 1440), ("5d", 7200)):
+                sd, n = wsum("r2d", m)
+                F[f"l{name}"] = np.log(sd / np.maximum(n, 1) + EPS)
+            rv1d, n1d = wsum("r2", 1440)
+            rq1d, _ = wsum("r4", 1440)
+            q = np.sqrt(np.maximum(n1d, 1) / 3 * rq1d) / (rv1d + EPS)
+            F["q1d"] = np.log(q + EPS); F["l1d_x_q"] = F["l1d"] * F["q1d"]
+            neg, _ = wsum("neg", 1440); pos, _ = wsum("pos", 1440); bv, _ = wsum("bv", 1440)
+            F["lneg1d"] = np.log(neg / np.maximum(n1d, 1) + EPS); F["lpos1d"] = np.log(pos / np.maximum(n1d, 1) + EPS)
+            F["ljump1d"] = np.log(np.maximum(rv1d - bv, 0) / np.maximum(n1d, 1) + 1e-6)
+            sp, ns = wsum("spr", 15)
+            F["lspread"] = np.log(sp / np.maximum(ns, 1) + 1e-3)
+            loc = t[o_arr].tz_convert("Europe/London")
+            fs = np.zeros(len(o_arr))
+            for k in range(1, H + 1):
+                lt = loc + pd.Timedelta(minutes=k)
+                fs += self.s_b[(lt.hour * 4 + lt.minute // 15).to_numpy()] * self.s_d[lt.dayofweek.to_numpy()]
+            F["lseas"] = np.log(fs / H + EPS)
+            F["fwd_seas_sum"] = fs
+            F["ev"] = 0.0
+            if self.events is not None and len(self.events):
+                evt = self.events.asi8
+                a = np.searchsorted(evt, tn[o_arr], side="left")
+                b2 = np.searchsorted(evt, tn[o_arr] + H * 60_000_000_000, side="right")
+                F["ev"] = (b2 > a).astype(float)
+            hw = loc.dayofweek * 24 + loc.hour
+            F["sin_hw"], F["cos_hw"] = np.sin(2 * np.pi * hw / 168), np.cos(2 * np.pi * hw / 168)
+            F["origin_local_ny_hour"] = t[o_arr].tz_convert("America/New_York").hour
+            F["mid"] = self.mid[o_arr]
+            F["origin_london_hour"] = loc.hour
+            if fut_arr is not None:
+                y_rv = C["r2"][fut_arr] - C["r2"][e]
+                F["rv_fwd"] = y_rv
+                F["ret_fwd"] = C["r"][fut_arr] - C["r"][e]
+                F["path_up_fwd"] = np.array([
+                    np.maximum(np.log(np.max(self.hi[a:b]) / self.mid[oi]) * 1e4, 0.0) if b > a else np.nan
+                    for oi, a, b in zip(o_arr, e, fut_arr)
+                ])
+                F["path_dn_fwd"] = np.array([
+                    np.maximum(np.log(self.mid[oi] / np.min(self.lo[a:b])) * 1e4, 0.0) if b > a else np.nan
+                    for oi, a, b in zip(o_arr, e, fut_arr)
+                ])
+                F["y"] = np.log(y_rv + EPS)
+            else:
+                F["rv_fwd"] = np.nan
+                F["ret_fwd"] = np.nan
+                F["path_up_fwd"] = np.nan
+                F["path_dn_fwd"] = np.nan
+                F["y"] = np.nan
+            return F
+
         # forecast origins: on the hour, with H minutes of future bars and 5 days of past bars
         step = min(H, 60)                                                   # origins every min(H, 60) minutes
         on_step = (t.minute % step == 0) & (t.second == 0)
         o = np.where(on_step)[0]
-        tn = self.tn
-        def past_idx(minutes):
-            return np.searchsorted(tn, tn[o] - minutes * 60_000_000_000, side="right")
         fut = np.searchsorted(tn, tn[o] + H * 60_000_000_000, side="right")
         nfut = fut - (o + 1)
-        keep = (nfut >= 0.9 * H) & (o >= 5 * 1440)
+        min_past = min(5 * 1440, max(60, len(t) // 4))
+        keep = (nfut >= 0.9 * H) & (o >= min_past)
         o, fut = o[keep], fut[keep]
-        e = o + 1                                                             # cum index after bar o
-        def wsum(key, nbars):
-            # windows in TRADING minutes (bar counts), so Sunday-open origins look back to Friday
-            # instead of over an empty weekend
-            st = np.maximum(e - nbars, 0)
-            return C[key][e] - C[key][st], C["n"][e] - C["n"][st]
-        F = pd.DataFrame(index=t[o])
-        for name, m in (("1h", 60), ("4h", 240), ("1d", 1440), ("5d", 7200)):
-            sd, n = wsum("r2d", m)
-            F[f"l{name}"] = np.log(sd / np.maximum(n, 1) + EPS)
-        rv1d, n1d = wsum("r2", 1440)
-        rq1d, _ = wsum("r4", 1440)
-        q = np.sqrt(np.maximum(n1d, 1) / 3 * rq1d) / (rv1d + EPS)
-        F["q1d"] = np.log(q + EPS); F["l1d_x_q"] = F["l1d"] * F["q1d"]
-        neg, _ = wsum("neg", 1440); pos, _ = wsum("pos", 1440); bv, _ = wsum("bv", 1440)
-        F["lneg1d"] = np.log(neg / np.maximum(n1d, 1) + EPS); F["lpos1d"] = np.log(pos / np.maximum(n1d, 1) + EPS)
-        F["ljump1d"] = np.log(np.maximum(rv1d - bv, 0) / np.maximum(n1d, 1) + 1e-6)
-        sp, ns = wsum("spr", 15)
-        F["lspread"] = np.log(sp / np.maximum(ns, 1) + 1e-3)
-        # known future seasonality from the clock (not from future data)
-        loc = t[o].tz_convert("Europe/London")
-        fs = np.zeros(len(o))
-        for k in range(1, H + 1):
-            lt = loc + pd.Timedelta(minutes=k)
-            fs += self.s_b[(lt.hour * 4 + lt.minute // 15).to_numpy()] * self.s_d[lt.dayofweek.to_numpy()]
-        F["lseas"] = np.log(fs / H + EPS)
-        F["fwd_seas_sum"] = fs
-        F["ev"] = 0.0
-        if self.events is not None and len(self.events):
-            evt = self.events.asi8
-            a = np.searchsorted(evt, tn[o], side="left"); b2 = np.searchsorted(evt, tn[o] + H * 60_000_000_000, side="right")
-            F["ev"] = (b2 > a).astype(float)
-        hw = loc.dayofweek * 24 + loc.hour
-        F["sin_hw"], F["cos_hw"] = np.sin(2 * np.pi * hw / 168), np.cos(2 * np.pi * hw / 168)
-        # EWMA states at the origin (minute-level recursion), lambda chosen later
-        self._ewma_src = (r2, r2 / s)
-        self._o = o
-        y_rv = C["r2"][fut] - C["r2"][e]
-        F["rv_fwd"] = y_rv
-        F["ret_fwd"] = C["r"][fut] - C["r"][e]
-        path_up = np.array([
-            np.maximum(np.log(np.max(self.hi[a:b]) / self.mid[oi]) * 1e4, 0.0) if b > a else np.nan
-            for oi, a, b in zip(o, e, fut)
-        ])
-        path_dn = np.array([
-            np.maximum(np.log(self.mid[oi] / np.min(self.lo[a:b])) * 1e4, 0.0) if b > a else np.nan
-            for oi, a, b in zip(o, e, fut)
-        ])
-        F["path_up_fwd"] = path_up
-        F["path_dn_fwd"] = path_dn
-        F["y"] = np.log(y_rv + EPS)
-        F["origin_local_ny_hour"] = t[o].tz_convert("America/New_York").hour
-        F["mid"] = self.mid[o]
-        F["origin_london_hour"] = loc.hour
-        self.F = F[np.isfinite(F["y"]) & (F["rv_fwd"] > 0)]
-        self._o = o[np.isfinite(F["y"]).to_numpy() & (F["rv_fwd"] > 0).to_numpy()]
+        F = _features_at(o, fut)
+        valid = np.isfinite(F["y"]).to_numpy() & (F["rv_fwd"].to_numpy() > 0)
+        self.F = F[valid]
+        self._o = o[valid]
+        if include_live:
+            o_live = np.array([len(t) - 1])
+            self.F_live = _features_at(o_live, None)
+            self._o_live = o_live
+        else:
+            self.F_live = None
+            self._o_live = None
         return self.F
 
-    def ewma_at_origins(self, lam, deseason):
+    def ewma_at_origins(self, lam, deseason, use_live: bool = False):
         x = self._ewma_src[1] if deseason else self._ewma_src[0]
         z = lfilter([1 - lam], [1, -lam], x)
-        return z[self._o]
+        return z[self._o_live if use_live else self._o]
 
 # ---------------------------------------------------------------------------------------------
 def qlike(rv, f):
@@ -217,34 +230,51 @@ def latency_us(fn, row, reps=2000):
     return (time.perf_counter() - t0) / reps * 1e6
 
 # ---------------------------------------------------------------------------------------------
-def run(pairs, oos_start, H, events=None, out="results"):
-    oos_start = pd.Timestamp(oos_start, tz="UTC")
+SESSION_NAMES = ["asia", "london", "overlap", "ny_pm", "rollover", "news"]
+
+
+def fit_and_forecast_from_series(pair_series, oos_start, H, events=None, include_live=False):
+    oos_start = pd.Timestamp(oos_start)
+    oos_start = oos_start.tz_localize("UTC") if oos_start.tzinfo is None else oos_start.tz_convert("UTC")
     P = []
-    for path in pairs:
-        mid, spr, hi, lo = load_pair(path)
-        name = os.path.basename(path).split("_")[0]
+    ev_df = None
+    if isinstance(events, pd.DataFrame):
+        ev_df = events
+    elif isinstance(events, str) and os.path.exists(events):
+        ev_df = pd.read_csv(events)
+        ev_df["time_utc"] = pd.to_datetime(ev_df["time_utc"], utc=True)
+
+    for name, (mid, spr, hi, lo) in pair_series.items():
         ev = None
-        if events is not None:
-            ev = pd.DatetimeIndex(pd.to_datetime(events["time_utc"], utc=True)).as_unit("ns").sort_values()
-        p = Pair(name, mid, spr, oos_start, H, ev, hi=hi, lo=lo); p.build(); P.append(p)
+        if ev_df is not None and len(ev_df):
+            ev = pd.DatetimeIndex(pd.to_datetime(ev_df["time_utc"], utc=True)).as_unit("ns").sort_values()
+        p = Pair(name, mid, spr, oos_start, H, ev, hi=hi, lo=lo); p.build(include_live=include_live); P.append(p)
     multi = len(P) > 1
-    use_news = events is not None
+    use_news = ev_df is not None and len(ev_df) > 0
     # cross-pair commonality: average 1h deseasonalised RV of the OTHER pairs at the same origin
     if multi:
         allh = pd.concat([p.F["l1h"].rename(p.name) for p in P], axis=1)
         for p in P:
             others = allh.drop(columns=p.name).mean(axis=1)
             p.F["lcommon1h"] = others.reindex(p.F.index).fillna(p.F["l1h"])
+            if include_live and p.F_live is not None:
+                p.F_live["lcommon1h"] = others.reindex(p.F_live.index).fillna(p.F_live["l1h"])
     base = ["l1h", "l4h", "l1d", "l5d", "lseas"] + (["ev"] if use_news else [])
     sets = {"HAR": base,
             "HAR-Q": base + ["q1d", "l1d_x_q"],
             "SHAR-J": ["l1h", "l4h", "lneg1d", "lpos1d", "ljump1d", "l5d", "lseas"] + (["ev"] if use_news else [])}
-    results, per_pair = [], {}
+    per_pair = {}
     panel_rows = []
+    live_models = {}
     for p in P:
         F = p.F; tr = F.index < oos_start; te = ~tr
+        if tr.sum() < 10:
+            tr = np.ones(len(F), dtype=bool)
+            te = np.zeros(len(F), dtype=bool)
+        Fl = p.F_live if include_live else None
         y, rv = F["y"].to_numpy(), F["rv_fwd"].to_numpy()
         fc, timing = {}, {}
+        fc_live = {}
         # --- EWMA family (lambda tuned on training QLIKE)
         best = {}
         for des in (False, True):
@@ -260,15 +290,26 @@ def run(pairs, oos_start, H, events=None, out="results"):
             upd = lambda row, lam=lam: (lam * row[0] + (1 - lam) * row[1] / row[2]) * row[3]   # live update + forecast
             timing["SEWMA" if des else "EWMA"] = (time.perf_counter() - t0, latency_us(upd, np.array([1.0, 2.0, 1.1, 60.0])))
             fc["SEWMA" if des else "EWMA"] = np.maximum(f, EPS)
+            if include_live and Fl is not None:
+                zl = p.ewma_at_origins(lam, des, use_live=True)
+                fl = zl * (Fl["fwd_seas_sum"].to_numpy() if des else H)
+                fc_live["SEWMA" if des else "EWMA"] = np.maximum(fl, EPS)
         if use_news:
             ev = F["ev"].to_numpy() > 0
             ratio = np.log(rv[tr] / fc["SEWMA"][tr])
-            mult = np.exp(ratio[ev[tr]].mean() - ratio[~ev[tr]].mean()) if ev[tr].any() else 1.0
+            mult = np.exp(ratio[ev[tr]].mean() - ratio[~ev[tr]].mean()) if ev[tr].any() and (~ev[tr]).any() else 1.0
             fc["SEWMA+cal"] = fc["SEWMA"] * np.where(ev, mult, 1.0)
+            if include_live and Fl is not None:
+                evl = Fl["ev"].to_numpy() > 0
+                fc_live["SEWMA+cal"] = fc_live["SEWMA"] * np.where(evl, mult, 1.0)
         else:
             fc["SEWMA+cal"] = fc["SEWMA"]
+            if include_live and Fl is not None:
+                fc_live["SEWMA+cal"] = fc_live["SEWMA"]
         timing["SEWMA+cal"] = timing["SEWMA"]
         F["lsewma"] = np.log(fc["SEWMA+cal"])
+        if include_live and Fl is not None:
+            Fl["lsewma"] = np.log(fc_live["SEWMA+cal"])
         sets["HAR-X"] = sets["HAR-Q"] + ["lspread", "lsewma"] + (["lcommon1h"] if multi else [])
         # --- linear HAR family
         lin_models = {}
@@ -279,34 +320,56 @@ def run(pairs, oos_start, H, events=None, out="results"):
             fc[name] = np.exp(ols_pred(beta, X) + bias)
             lin_models[name] = (beta, cols)
             timing[name] = (fit, latency_us(lambda row, b=beta: b[0] + row @ b[1:], X[0]))
+            if include_live and Fl is not None:
+                fc_live[name] = np.exp(ols_pred(beta, Fl[cols].to_numpy()) + bias)
         # --- rolling HAR-X: refit every 20 trading days on trailing 500 days
         cols = sets["HAR-X"]; X = F[cols].to_numpy(); pred = np.full(len(F), np.nan)
         days = pd.Index(F.index.normalize()); udays = days.unique()
         oos_days = udays[udays >= oos_start.normalize()]
         t0 = time.perf_counter()
+        last_beta, last_bias = None, None
         for k in range(0, len(oos_days), 20):
             d0 = oos_days[k]; d1 = oos_days[min(k + 20, len(oos_days) - 1)] if k + 20 < len(oos_days) else oos_days[-1] + pd.Timedelta(days=1)
             win = (F.index < d0) & (F.index >= d0 - pd.Timedelta(days=730))
+            if win.sum() < 10:
+                continue
             beta = ols(X[win], y[win]); bias = 0.5 * (y[win] - ols_pred(beta, X[win])).var()
+            last_beta, last_bias = beta, bias
             m = (F.index >= d0) & (F.index < d1)
             pred[m] = ols_pred(beta, X[m]) + bias
         timing["HAR-X rolling"] = (time.perf_counter() - t0, timing["HAR-X"][1])
         fc["HAR-X rolling"] = np.where(np.isfinite(pred), np.exp(pred), fc["HAR-X"])
+        if include_live and Fl is not None:
+            if last_beta is not None:
+                fc_live["HAR-X rolling"] = np.exp(ols_pred(last_beta, Fl[cols].to_numpy()) + last_bias)
+            else:
+                fc_live["HAR-X rolling"] = fc_live["HAR-X"]
         # --- gradient boosting on all features
         gcols = sets["HAR-X"] + ["lneg1d", "lpos1d", "ljump1d", "sin_hw", "cos_hw"]
         G = F[gcols].to_numpy()
-        gbm = HistGradientBoostingRegressor(max_iter=400, learning_rate=0.04, max_leaf_nodes=31, min_samples_leaf=50,
-                                            l2_regularization=1.0, early_stopping=True, validation_fraction=0.15,
-                                            n_iter_no_change=30, random_state=0)
-        t0 = time.perf_counter(); gbm.fit(G[tr], y[tr]); fit = time.perf_counter() - t0
-        resg = y[tr] - gbm.predict(G[tr])
-        fc["GBM"] = np.exp(gbm.predict(G) + 0.5 * resg.var())
-        timing["GBM"] = (fit, latency_us(lambda row: gbm.predict(row.reshape(1, -1)), G[0], reps=300))
+        if tr.sum() >= 100:
+            gbm = HistGradientBoostingRegressor(max_iter=400, learning_rate=0.04, max_leaf_nodes=31, min_samples_leaf=50,
+                                                l2_regularization=1.0, early_stopping=True, validation_fraction=0.15,
+                                                n_iter_no_change=30, random_state=0)
+            t0 = time.perf_counter(); gbm.fit(G[tr], y[tr]); fit = time.perf_counter() - t0
+            resg = y[tr] - gbm.predict(G[tr])
+            fc["GBM"] = np.exp(gbm.predict(G) + 0.5 * resg.var())
+            timing["GBM"] = (fit, latency_us(lambda row: gbm.predict(row.reshape(1, -1)), G[0], reps=300))
+            if include_live and Fl is not None:
+                fc_live["GBM"] = np.exp(gbm.predict(Fl[gcols].to_numpy()) + 0.5 * resg.var())
+        else:
+            fc["GBM"] = fc["HAR-X"]
+            timing["GBM"] = timing["HAR-X"]
+            if include_live and Fl is not None:
+                fc_live["GBM"] = fc_live["HAR-X"]
         fc["Combo"] = np.exp((np.log(fc["HAR-X"]) + np.log(fc["GBM"]) + np.log(fc["SEWMA+cal"])) / 3)
         timing["Combo"] = (timing["HAR-X"][0] + timing["GBM"][0], timing["HAR-X"][1] + timing["GBM"][1])
+        if include_live and Fl is not None:
+            fc_live["Combo"] = np.exp((np.log(fc_live["HAR-X"]) + np.log(fc_live["GBM"]) + np.log(fc_live["SEWMA+cal"])) / 3)
         if multi:
             panel_rows.append((p, F, tr, te))
         per_pair[p.name] = (F, tr, te, fc, timing)
+        live_models[p.name] = (p, fc_live)
     # --- panel HAR-X pooled across pairs
     if multi:
         cols = sets["HAR-X"]
@@ -323,26 +386,79 @@ def run(pairs, oos_start, H, events=None, out="results"):
             Dj = np.zeros((len(F), len(panel_rows))); Dj[:, j] = 1
             per_pair[p.name][3]["Panel HAR-X"] = np.exp(np.c_[Dj, F[cols].to_numpy()] @ beta + bias)
             per_pair[p.name][4]["Panel HAR-X"] = (fit, per_pair[p.name][4]["HAR-X"][1])
+            if include_live and p.F_live is not None:
+                Djl = np.zeros((len(p.F_live), len(panel_rows))); Djl[:, j] = 1
+                live_models[p.name][1]["Panel HAR-X"] = np.exp(np.c_[Djl, p.F_live[cols].to_numpy()] @ beta + bias)
     # --- evaluation
     summary = {}; exports = []
+    live_out = {}
     for name, (F, tr, te, fc, timing) in per_pair.items():
         rv = F["rv_fwd"].to_numpy()[te]
         # --- Online blend: causal exponential weighting on trailing out-of-sample QLIKE (pre-specified,
         #     not tuned): window 60 days, temperature 2% (a model 2% worse than the leader gets weight e^-1)
         comps = [k for k in ("GBM", "HAR-X rolling", "HAR", "SEWMA+cal", "Panel HAR-X") if k in fc]
-        Lc = np.column_stack([qlike(rv, fc[k][te]) for k in comps])
-        tt = F.index[te].as_unit("ns").asi8
-        st = np.searchsorted(tt, tt - 60 * 86_400_000_000_000, side="left")
-        Ccum = np.vstack([np.zeros(len(comps)), np.cumsum(Lc, 0)])
-        i = np.arange(len(tt)); cnt = i - st                       # origins j in [st, i): all realised by origin i
-        mean_tr = (Ccum[i] - Ccum[st]) / np.maximum(cnt, 1)[:, None]
-        warm = cnt < 20 * max(1, int(round(len(tt) / max(1, len(np.unique(F.index[te].normalize()))))))
-        rel = (mean_tr - mean_tr.min(1, keepdims=True)) / (0.02 * mean_tr.min(1, keepdims=True) + EPS)
-        W = np.exp(-rel); W[warm] = 1.0; W /= W.sum(1, keepdims=True)
-        logblend = (W * np.column_stack([np.log(fc[k][te]) for k in comps])).sum(1)
-        full = np.exp((np.log(np.column_stack([fc[k] for k in comps]))).mean(1)); full[te] = np.exp(logblend)
+        full = np.exp((np.log(np.column_stack([fc[k] for k in comps]))).mean(1))
+        if te.any():
+            rv = F["rv_fwd"].to_numpy()[te]
+            Lc = np.column_stack([qlike(rv, fc[k][te]) for k in comps])
+            tt = F.index[te].as_unit("ns").asi8
+            st = np.searchsorted(tt, tt - 60 * 86_400_000_000_000, side="left")
+            end_j = np.searchsorted(tt, tt - H * 60_000_000_000, side="right")
+            Ccum = np.vstack([np.zeros(len(comps)), np.cumsum(Lc, 0)])
+            cnt = np.maximum(end_j - st, 0)
+            mean_tr = (Ccum[end_j] - Ccum[st]) / np.maximum(cnt, 1)[:, None]
+            warm = cnt < 20 * max(1, int(round(len(tt) / max(1, len(np.unique(F.index[te].normalize()))))))
+            rel = (mean_tr - mean_tr.min(1, keepdims=True)) / (0.02 * mean_tr.min(1, keepdims=True) + EPS)
+            W = np.exp(-rel); W[warm] = 1.0; W /= W.sum(1, keepdims=True)
+            logblend = (W * np.column_stack([np.log(fc[k][te]) for k in comps])).sum(1)
+            full[te] = np.exp(logblend)
         fc["Online blend"] = full
         timing["Online blend"] = (sum(timing[k][0] for k in comps), sum(timing[k][1] for k in comps))
+        if include_live:
+            p_obj, fc_live = live_models[name]
+            Fl = p_obj.F_live
+            if te.any():
+                rv = F["rv_fwd"].to_numpy()[te]
+                Lc = np.column_stack([qlike(rv, fc[k][te]) for k in comps])
+                tt = F.index[te].as_unit("ns").asi8
+                tt_live = Fl.index.as_unit("ns").asi8
+                st_l = np.searchsorted(tt, tt_live - 60 * 86_400_000_000_000, side="left")
+                end_l = np.searchsorted(tt, tt_live - H * 60_000_000_000, side="right")
+                Ccum = np.vstack([np.zeros(len(comps)), np.cumsum(Lc, 0)])
+                cnt_l = np.maximum(end_l - st_l, 0)
+                mean_l = (Ccum[end_l] - Ccum[st_l]) / np.maximum(cnt_l, 1)[:, None]
+                warm_l = cnt_l < 20 * max(1, int(round(len(tt) / max(1, len(np.unique(F.index[te].normalize()))))))
+                rel_l = (mean_l - mean_l.min(1, keepdims=True)) / (0.02 * mean_l.min(1, keepdims=True) + EPS)
+                W_l = np.exp(-rel_l); W_l[warm_l] = 1.0; W_l /= W_l.sum(1, keepdims=True)
+                rv_hat_live = float(np.exp((W_l * np.column_stack([np.log(fc_live[k]) for k in comps])).sum(1))[0])
+            else:
+                rv_hat_live = float(np.exp((np.log(np.column_stack([fc_live[k] for k in comps]))).mean(1))[0])
+            cal = np.where(tr)[0][-2000:]
+            sess_tr = session_bucket(F, use_news)
+            sc_tr = np.abs(F["ret_fwd"].to_numpy()) / np.sqrt(fc["Online blend"])
+            sess_live = session_bucket(Fl, use_news)
+            q_live = float(mondrian_aci(sc_tr[cal], sess_tr[cal], np.zeros(len(Fl)), sess_live)[0])
+            live_out[name] = {
+                "F_live": Fl,
+                "rv_hat": rv_hat_live,
+                "q90": q_live,
+                "components": {k: float(fc_live[k][0]) for k in comps},
+                "session": str(sess_live[0]),
+            }
+    return per_pair, use_news, live_out
+
+
+def run(pairs, oos_start, H, events=None, out="results"):
+    pair_series = {}
+    for path in pairs:
+        name = os.path.basename(path).split("_")[0]
+        mid, spr, hi, lo = load_pair(path)
+        pair_series[name] = (mid, spr, hi, lo)
+    per_pair, use_news, _ = fit_and_forecast_from_series(pair_series, oos_start, H, events=events, include_live=False)
+    summary = {}; exports = []
+    live_out = {}
+    for name, (F, tr, te, fc, timing) in per_pair.items():
+        rv = F["rv_fwd"].to_numpy()[te]
         L = {k: qlike(rv, v[te]) for k, v in fc.items()}
         ql = {k: float(np.mean(v)) for k, v in L.items()}
         bestm = min(ql, key=ql.get)
