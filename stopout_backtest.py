@@ -1,9 +1,10 @@
-"""Phase B.4: Noise stop-out backtest & constant-risk position-sizing helper."""
+"""E2 & E3: One-sided noise stop-out backtest (with spread) & expected loss per 100 trades."""
 import os
 import numpy as np
 import pandas as pd
 
 PAIRS = ["AUDUSD", "EURGBP", "EURUSD", "GBPUSD", "USDCHF", "USDJPY"]
+RISK_PER_TRADE_USD = 100.0
 
 
 def run_stopout(H: int, folder: str):
@@ -20,54 +21,70 @@ def run_stopout(H: int, folder: str):
         m1.index = idx.as_unit("ns")
         m1 = m1[~m1.index.duplicated()].sort_index()
         tn = m1.index.asi8
-        hi = ((m1["bid_h"] + m1["ask_h"]) / 2.0).to_numpy() if "bid_h" in m1 else m1["mid_c"].to_numpy()
-        lo = ((m1["bid_l"] + m1["ask_l"]) / 2.0).to_numpy() if "bid_l" in m1 else m1["mid_c"].to_numpy()
+
+        bid_c = m1["bid_c"].to_numpy()
+        ask_c = m1["ask_c"].to_numpy()
+        bid_l = m1["bid_l"].to_numpy() if "bid_l" in m1 else bid_c
+        ask_h = m1["ask_h"].to_numpy() if "ask_h" in m1 else ask_c
+        hi_mid = ((m1["bid_h"] + m1["ask_h"]) / 2.0).to_numpy() if "bid_h" in m1 else m1["mid_c"].to_numpy()
+        lo_mid = ((m1["bid_l"] + m1["ask_l"]) / 2.0).to_numpy() if "bid_l" in m1 else m1["mid_c"].to_numpy()
         mid_c = m1["mid_c"]
         pip = 0.01 if "JPY" in pair else 0.0001
 
         # 5-min ATR(14) * 1.5
-        m5 = pd.DataFrame({"h": pd.Series(hi, index=m1.index), "l": pd.Series(lo, index=m1.index), "c": mid_c}).resample(
-            "5min", label="right", closed="left"
-        ).agg({"h": "max", "l": "min", "c": "last"}).dropna()
+        m5 = pd.DataFrame(
+            {"h": pd.Series(hi_mid, index=m1.index), "l": pd.Series(lo_mid, index=m1.index), "c": mid_c}
+        ).resample("5min", label="right", closed="left").agg({"h": "max", "l": "min", "c": "last"}).dropna()
         prev_c = m5["c"].shift(1)
         tr = pd.concat([m5["h"] - m5["l"], (m5["h"] - prev_c).abs(), (m5["l"] - prev_c).abs()], axis=1).max(axis=1)
         atr14_pips = (tr.rolling(14).mean() / pip).to_numpy()
         tn5 = m5.index.as_unit("ns").asi8
 
         ts_o = sub["ts_ns"].to_numpy()
+        pos1 = np.maximum(np.searchsorted(tn, ts_o, side="right") - 1, 0)
         pos5 = np.searchsorted(tn5, ts_o, side="right") - 1
         i0 = np.searchsorted(tn, ts_o, side="right")
         i1 = np.searchsorted(tn, ts_o + H * 60_000_000_000, side="right")
-        mid_o = sub["mid"].to_numpy()
-        max_exc = np.array([
-            max(np.max(hi[a:b]) - m, m - np.min(lo[a:b])) / pip if b > a else np.nan
-            for a, b, m in zip(i0, i1, mid_o)
+
+        ask_o = ask_c[pos1]
+        bid_o = bid_c[pos1]
+        # E2: One-sided adverse excursion including spread:
+        # Long enters at ask_o, stop triggers on bid_l; Short enters at bid_o, stop triggers on ask_h.
+        long_exc = np.array([
+            (ao - np.min(bid_l[a:b])) / pip if b > a else np.nan
+            for a, b, ao in zip(i0, i1, ask_o)
+        ])
+        short_exc = np.array([
+            (np.max(ask_h[a:b]) - bo) / pip if b > a else np.nan
+            for a, b, bo in zip(i0, i1, bid_o)
         ])
 
         atr_base = np.where(pos5 >= 0, 1.5 * atr14_pips[np.maximum(pos5, 0)], np.nan)
         mod_stop = sub["range90_pips"].to_numpy()
         yr = sub["year"].to_numpy()
-        cal = (yr == 2023) & np.isfinite(atr_base) & np.isfinite(mod_stop) & np.isfinite(max_exc)
-        te = (yr >= 2024) & np.isfinite(atr_base) & np.isfinite(mod_stop) & np.isfinite(max_exc)
+        valid = np.isfinite(atr_base) & np.isfinite(mod_stop) & np.isfinite(long_exc) & np.isfinite(short_exc)
+        cal = (yr == 2023) & valid
+        te = (yr >= 2024) & valid
 
         # Scale ATR(14)*1.5 so its mean stop distance matches model's mean stop distance on calibration year (2023)
         scale = float(np.mean(mod_stop[cal]) / np.mean(atr_base[cal]))
         atr_stop = atr_base * scale
 
-        # Constant-risk position-size adjustment: size_multiplier = baseline_stop_pips / model_stop_pips
         size_mult = atr_stop / mod_stop
-        mod_hit = max_exc >= mod_stop
-        atr_hit = max_exc >= atr_stop
+        mod_hit_long = long_exc >= mod_stop
+        mod_hit_short = short_exc >= mod_stop
+        atr_hit_long = long_exc >= atr_stop
+        atr_hit_short = short_exc >= atr_stop
         is_news = sub["news_in_window"].to_numpy()
 
-        # Dollar loss per stopped trade (in 1-lot baseline pip-equivalents)
-        mod_loss_stopped = mod_stop * size_mult
-        atr_loss_stopped = atr_stop
-
         for grp_name, mask in (("news", te & is_news), ("non_news", te & ~is_news), ("all", te)):
-            m_rate = float(np.mean(mod_hit[mask]))
-            a_rate = float(np.mean(atr_hit[mask]))
-            red_pct = 100.0 * (a_rate - m_rate) / a_rate if a_rate > 0 else np.nan
+            m_long = float(np.mean(mod_hit_long[mask]))
+            m_short = float(np.mean(mod_hit_short[mask]))
+            m_avg = 0.5 * (m_long + m_short)
+            a_long = float(np.mean(atr_hit_long[mask]))
+            a_short = float(np.mean(atr_hit_short[mask]))
+            a_avg = 0.5 * (a_long + a_short)
+            red_pct = 100.0 * (a_avg - m_avg) / a_avg if a_avg > 0 else np.nan
             m_stop = float(np.mean(mod_stop[mask]))
             a_stop = float(np.mean(atr_stop[mask]))
             rows.append(dict(
@@ -76,10 +93,15 @@ def run_stopout(H: int, folder: str):
                 atr_mean_stop=a_stop,
                 stop_ratio=m_stop / a_stop if a_stop > 0 else np.nan,
                 mean_size_multiplier=float(np.mean(size_mult[mask])),
-                model_stopout_rate=m_rate, atr_stopout_rate=a_rate,
+                stopout_rate_long=m_long,
+                stopout_rate_short=m_short,
+                stopout_rate_avg=m_avg,
+                atr_stopout_long=a_long,
+                atr_stopout_short=a_short,
+                atr_stopout_avg=a_avg,
                 reduction_pct=red_pct,
-                model_loss_per_stop=float(np.mean(mod_loss_stopped[mask & mod_hit])) if np.any(mask & mod_hit) else np.nan,
-                atr_loss_per_stop=float(np.mean(atr_loss_stopped[mask & atr_hit])) if np.any(mask & atr_hit) else np.nan,
+                model_exp_loss_100_usd=100.0 * m_avg * RISK_PER_TRADE_USD,
+                atr_exp_loss_100_usd=100.0 * a_avg * RISK_PER_TRADE_USD,
             ))
     return pd.DataFrame(rows)
 
@@ -87,18 +109,22 @@ def run_stopout(H: int, folder: str):
 if __name__ == "__main__":
     os.makedirs("runs", exist_ok=True)
     df = pd.concat([run_stopout(60, "real6_h60_ev"), run_stopout(15, "real6_h15_ev")], ignore_index=True)
-    df.to_csv("runs/stopout_backtest.csv", index=False)
+    df.to_csv("runs/stopout_backtest_onesided.csv", index=False)
     for H in (60, 15):
-        print(f"\n=== NOISE STOP-OUT BACKTEST & POSITION SIZING (H={H}m, 2024-2025 OOS) ===")
+        print(f"\n=== E2/E3 ONE-SIDED STOP-OUT BACKTEST (H={H}m, 2024-2025 OOS, $100 risk/trade) ===")
         sub = df[df["H"] == H]
         cols = [
             "model_mean_stop", "atr_mean_stop", "stop_ratio", "mean_size_multiplier",
-            "model_stopout_rate", "atr_stopout_rate", "reduction_pct",
-            "model_loss_per_stop", "atr_loss_per_stop",
+            "stopout_rate_long", "stopout_rate_short", "stopout_rate_avg",
+            "atr_stopout_avg", "reduction_pct",
+            "model_exp_loss_100_usd", "atr_exp_loss_100_usd",
         ]
         print(sub.groupby("group")[cols].mean().round(3).to_string())
         print("\nNews-hour breakdown by pair:")
-        print(sub[sub["group"] == "news"][
-            ["pair", "n", "model_mean_stop", "atr_mean_stop", "stop_ratio",
-             "mean_size_multiplier", "model_stopout_rate", "atr_stopout_rate", "reduction_pct"]
-        ].round(3).to_string(index=False))
+        print(
+            sub[sub["group"] == "news"][[
+                "pair", "n", "model_mean_stop", "atr_mean_stop", "stop_ratio",
+                "stopout_rate_avg", "atr_stopout_avg", "reduction_pct",
+                "model_exp_loss_100_usd", "atr_exp_loss_100_usd",
+            ]].round(3).to_string(index=False)
+        )
