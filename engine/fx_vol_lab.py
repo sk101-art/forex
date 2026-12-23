@@ -338,7 +338,7 @@ def fit_and_forecast_from_series(pair_series, oos_start, H, events=None, include
             m = (F.index >= d0) & (F.index < d1)
             pred[m] = ols_pred(beta, X[m]) + bias
         timing["HAR-X rolling"] = (time.perf_counter() - t0, timing["HAR-X"][1])
-        fc["HAR-X rolling"] = np.where(np.isfinite(pred), np.exp(pred), fc["HAR-X"])
+        fc["HAR-X rolling"] = np.where(np.isfinite(pred), np.exp(np.clip(pred, -60.0, 0.0)), fc["HAR-X"])
         if include_live and Fl is not None:
             if last_beta is not None:
                 fc_live["HAR-X rolling"] = np.exp(ols_pred(last_beta, Fl[cols].to_numpy()) + last_bias)

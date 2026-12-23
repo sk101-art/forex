@@ -90,15 +90,12 @@ def test_u6_verdict_rules():
     assert compute_verdict("Busy", 0.05, False)[0] == "Good"
 
 
-def test_l1_l3_l4_live_replay_day(tmp_path):
+def test_l1_l3_l4_live_replay_day(tmp_path, eurusd_m1):
     """L1/L3/L4: Replay a real day of 1m bars, execute scheduler jobs, write & settle live/history.parquet."""
     import os
     from engine.api.scheduler import execute_due_jobs
 
-    pq = "download/EURUSD_M1_2020_2025.parquet"
-    if not os.path.exists(pq):
-        return
-    m1 = pd.read_parquet(pq).tail(3000)
+    m1 = eurusd_m1.tail(3000).copy()
     idx = pd.DatetimeIndex(m1.index)
     idx = idx.tz_localize("UTC") if idx.tz is None else idx.tz_convert("UTC")
     m1.index = idx
@@ -121,7 +118,7 @@ def test_l1_l3_l4_live_replay_day(tmp_path):
     assert df2["actual_dn_pips"].notna().any()
 
 
-def test_l1_fx_vol_lab_parity():
+def test_l1_fx_vol_lab_parity(eurusd_m1):
     """L1: live forecaster calls fx_vol_lab.py directly and matches within 1e-6 on a replayed day."""
     import numpy as np
     import pandas as pd
@@ -129,8 +126,7 @@ def test_l1_fx_vol_lab_parity():
     from engine.engine_helpers import pip_size
     from engine.fx_vol_lab import fit_and_forecast_from_series
 
-    df = pd.read_parquet("download/EURUSD_M1_2020_2025.parquet")
-    df = df.loc["2024-01-01":"2024-02-15"].copy()
+    df = eurusd_m1.loc["2024-01-01":"2024-02-14"].copy()
     oos_start = "2024-02-01"
 
     mid, spr, hi, lo = _bars_to_series(df)
