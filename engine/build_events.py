@@ -4,7 +4,7 @@ import pandas as pd
 rows = []
 
 
-def add_dates(dates, time_local, tz, currency, event):
+def add_dates(dates, time_local, tz, currency, event, source_url):
     for d in dates:
         ts_utc = pd.Timestamp(f"{d} {time_local}", tz=tz).tz_convert("UTC")
         rows.append({
@@ -12,6 +12,9 @@ def add_dates(dates, time_local, tz, currency, event):
             "currency": currency,
             "impact": "high",
             "event": event,
+            "local_time": time_local[:5],
+            "tz": tz,
+            "source_url": source_url,
         })
 
 
@@ -36,7 +39,7 @@ US_NFP = [
     "2025-01-10", "2025-02-07", "2025-03-07", "2025-04-04", "2025-05-02", "2025-06-06",
     "2025-07-03", "2025-08-01", "2025-09-05", "2025-10-03", "2025-12-05",
 ]
-add_dates(US_NFP, "08:30:00", "America/New_York", "USD", "US_NFP")
+add_dates(US_NFP, "08:30:00", "America/New_York", "USD", "US_NFP", "https://www.bls.gov/bls/news-release/empsit.htm")
 
 # 2. US CPI (BLS Consumer Price Index, 08:30 America/New_York)
 US_CPI = [
@@ -59,7 +62,7 @@ US_CPI = [
     "2025-01-15", "2025-02-12", "2025-03-12", "2025-04-10", "2025-05-14", "2025-06-11",
     "2025-07-15", "2025-08-13", "2025-09-10", "2025-10-15", "2025-12-10",
 ]
-add_dates(US_CPI, "08:30:00", "America/New_York", "USD", "US_CPI")
+add_dates(US_CPI, "08:30:00", "America/New_York", "USD", "US_CPI", "https://www.bls.gov/bls/news-release/cpi.htm")
 
 # 3. FOMC Rate Decisions (Federal Reserve, 14:00 America/New_York; Mar 3 2020 emergency 10:00 EST)
 FOMC = [
@@ -76,8 +79,8 @@ FOMC = [
     # 2025
     "2025-01-29", "2025-03-19", "2025-05-07", "2025-06-18", "2025-07-30", "2025-09-17", "2025-10-29", "2025-12-11",
 ]
-add_dates(FOMC, "14:00:00", "America/New_York", "USD", "FOMC")
-add_dates(["2020-03-03"], "10:00:00", "America/New_York", "USD", "FOMC")
+add_dates(FOMC, "14:00:00", "America/New_York", "USD", "FOMC", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm")
+add_dates(["2020-03-03"], "10:00:00", "America/New_York", "USD", "FOMC", "https://www.federalreserve.gov/newsevents/pressreleases/monetary20200303a.htm")
 
 # 6. ECB Monetary Policy Decisions (Europe/Berlin: 13:45 through June 2022, 14:15 from July 2022)
 ECB_PRE_JUL22 = [
@@ -98,8 +101,8 @@ ECB_POST_JUL22 = [
     # 2025
     "2025-01-30", "2025-03-06", "2025-04-17", "2025-06-05", "2025-07-24", "2025-09-11", "2025-10-30", "2025-12-18",
 ]
-add_dates(ECB_PRE_JUL22, "13:45:00", "Europe/Berlin", "EUR", "ECB")
-add_dates(ECB_POST_JUL22, "14:15:00", "Europe/Berlin", "EUR", "ECB")
+add_dates(ECB_PRE_JUL22, "13:45:00", "Europe/Berlin", "EUR", "ECB", "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html")
+add_dates(ECB_POST_JUL22, "14:15:00", "Europe/Berlin", "EUR", "ECB", "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html")
 
 # 7. UK CPI (ONS, 07:00 Europe/London; Jan 2020 added as 2020-01-15)
 UK_CPI = [
@@ -122,7 +125,7 @@ UK_CPI = [
     "2025-01-15", "2025-02-19", "2025-03-26", "2025-04-16", "2025-05-21", "2025-06-18",
     "2025-07-16", "2025-08-20", "2025-09-17", "2025-10-22", "2025-11-19", "2025-12-17",
 ]
-add_dates(UK_CPI, "07:00:00", "Europe/London", "GBP", "UK_CPI")
+add_dates(UK_CPI, "07:00:00", "Europe/London", "GBP", "UK_CPI", "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/previousReleases")
 
 # 8. Bank of England MPC Rate Decisions (12:00 Europe/London; + Mar 11 07:00, Mar 19 14:45 2020)
 BOE = [
@@ -139,9 +142,9 @@ BOE = [
     # 2025
     "2025-02-06", "2025-03-20", "2025-05-08", "2025-06-19", "2025-08-07", "2025-09-18", "2025-11-06", "2025-12-18",
 ]
-add_dates(BOE, "12:00:00", "Europe/London", "GBP", "BoE")
-add_dates(["2020-03-11"], "07:00:00", "Europe/London", "GBP", "BoE")
-add_dates(["2020-03-19"], "14:45:00", "Europe/London", "GBP", "BoE")
+add_dates(BOE, "12:00:00", "Europe/London", "GBP", "BoE", "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates")
+add_dates(["2020-03-11"], "07:00:00", "Europe/London", "GBP", "BoE", "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2020/monetary-policy-summary-for-the-special-meeting-ending-on-10-march-2020")
+add_dates(["2020-03-19"], "14:45:00", "Europe/London", "GBP", "BoE", "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2020/monetary-policy-summary-for-the-special-meeting-ending-on-19-march-2020")
 
 # 9. Bank of Japan MPM Decisions (~12:00 Asia/Tokyo)
 BOJ = [
@@ -159,7 +162,7 @@ BOJ = [
     # 2025
     "2025-01-24", "2025-03-19", "2025-05-01", "2025-06-17", "2025-07-31", "2025-09-19", "2025-10-30", "2025-12-19",
 ]
-add_dates(BOJ, "12:00:00", "Asia/Tokyo", "JPY", "BoJ")
+add_dates(BOJ, "12:00:00", "Asia/Tokyo", "JPY", "BoJ", "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm")
 
 # 10. SNB Monetary Policy Assessments (09:30 Europe/Zurich)
 SNB = [
@@ -170,7 +173,7 @@ SNB = [
     "2024-03-21", "2024-06-20", "2024-09-26", "2024-12-12",
     "2025-03-20", "2025-06-19", "2025-09-25", "2025-12-11",
 ]
-add_dates(SNB, "09:30:00", "Europe/Zurich", "CHF", "SNB")
+add_dates(SNB, "09:30:00", "Europe/Zurich", "CHF", "SNB", "https://www.snb.ch/en/the-snb/mandates-goals/monetary-policy/monetary-policy-assessments")
 
 # 11. RBA Cash Rate Decisions (14:30 Australia/Sydney)
 RBA = [
@@ -191,7 +194,7 @@ RBA = [
     # 2025
     "2025-02-18", "2025-04-01", "2025-05-20", "2025-07-08", "2025-08-12", "2025-09-30", "2025-11-04", "2025-12-09",
 ]
-add_dates(RBA, "14:30:00", "Australia/Sydney", "AUD", "RBA")
+add_dates(RBA, "14:30:00", "Australia/Sydney", "AUD", "RBA", "https://www.rba.gov.au/monetary-policy/int-rate-decisions/")
 
 # 12. ABS Labour Force Australia / Employment Change (11:30 Australia/Sydney)
 AU_EMP = [
@@ -214,7 +217,7 @@ AU_EMP = [
     "2025-01-23", "2025-02-20", "2025-03-20", "2025-04-17", "2025-05-15", "2025-06-19",
     "2025-07-17", "2025-08-14", "2025-09-18", "2025-10-16", "2025-11-20", "2025-12-18",
 ]
-add_dates(AU_EMP, "11:30:00", "Australia/Sydney", "AUD", "AU_EMP")
+add_dates(AU_EMP, "11:30:00", "Australia/Sydney", "AUD", "AU_EMP", "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia")
 
 df = pd.DataFrame(rows).drop_duplicates(subset=["time_utc", "currency", "event"])
 df = df.sort_values("time_utc").reset_index(drop=True)
