@@ -1,0 +1,12 @@
+python-interpreter-path = "C:/Program Files/Python311/python.exe"
+search-path = [
+  ".",
+  "C:/Program Files/Python311/Lib/site-packages"
+]
+
+
+[errors]
+no-matching-overload = false
+missing-attribute = false
+unsupported-operation = false
+untyped-import = false

@@ -1,0 +1,45 @@
+import { Card } from "@/components/ui/primitives";
+
+export default function MethodologyPage() {
+  return (
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Methodology & limits</h1>
+        <p className="text-sm text-[var(--text-muted)]">
+          How FX Move Forecast estimates range width, calibrates intervals, and avoids hindsight bias.
+        </p>
+      </div>
+
+      <Card className="space-y-3 p-5 text-sm leading-relaxed">
+        <h2 className="text-base font-medium">What it does — and does not do</h2>
+        <p className="text-[var(--text-muted)]">
+          FX Move Forecast predicts the <strong className="text-[var(--text)]">magnitude</strong> of price movement over the next 5, 15, or 60 minutes. It does <strong className="text-[var(--text)]">not</strong> predict direction, generate buy/sell signals, or promise profits.
+        </p>
+      </Card>
+
+      <Card className="space-y-3 p-5 text-sm leading-relaxed">
+        <h2 className="text-base font-medium">Model & Calibration</h2>
+        <ul className="list-disc space-y-2 pl-5 text-[var(--text-muted)]">
+          <li>
+            <strong className="text-[var(--text)]">Point volatility forecast (Online blend):</strong> causally combines gradient-boosted trees (GBM), rolling HAR-X, static HAR, Panel HAR-X, and seasonal EWMA using exponentially weighted QLIKE performance weights updated strictly out-of-sample.
+          </li>
+          <li>
+            <strong className="text-[var(--text)]">Session-aware conformal intervals (Mondrian ACI):</strong> Adaptive Conformal Inference is run separately inside each London-DST session bucket (<code className="font-mono text-xs">asia</code>, <code className="font-mono text-xs">london</code>, <code className="font-mono text-xs">overlap</code>, <code className="font-mono text-xs">ny_pm</code>, <code className="font-mono text-xs">rollover</code>) and a dedicated <code className="font-mono text-xs">news</code> bucket.
+          </li>
+          <li>
+            <strong className="text-[var(--text)]">Data source:</strong> 6 full years (2020–2025) of 1-minute Dukascopy bid/ask bars across EURUSD, GBPUSD, USDJPY, AUDUSD, USDCHF, and EURGBP, plus 567 verified high-impact macro releases.
+          </li>
+        </ul>
+      </Card>
+
+      <Card className="space-y-3 p-5 text-sm leading-relaxed">
+        <h2 className="text-base font-medium">Known limits</h2>
+        <ul className="list-disc space-y-2 pl-5 text-[var(--text-muted)]">
+          <li>Unscheduled geopolitical shocks or flash crashes outside the 567 scheduled releases can exceed even the 99% band.</li>
+          <li>During 5-minute horizons on wider-spread pairs (EURGBP, AUDUSD, USDCHF), the 90% range can be smaller than 3× the trailing spread; the UI flags this automatically.</li>
+          <li>In news hours, touch probabilities are hidden when rolling calibration error exceeds 3 percentage points.</li>
+        </ul>
+      </Card>
+    </div>
+  );
+}

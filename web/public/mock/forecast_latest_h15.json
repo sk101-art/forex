@@ -1,0 +1,409 @@
+{
+  "generated_at": "2025-12-31T21:45:00Z",
+  "model_version": "2026-12-22",
+  "data_status": "replay",
+  "pairs": [
+    {
+      "pair": "AUDUSD",
+      "mid": 0.66745,
+      "horizon_min": 15,
+      "expected_move_pips": 1.75,
+      "range90_pips": 2.35,
+      "range99_pips": 4.35,
+      "atr_range_pips": 3.34,
+      "activity": "Calm",
+      "session": "rollover",
+      "spread_pips": 1.17,
+      "cost_share": 0.667,
+      "news": {
+        "in_window": false,
+        "event": null,
+        "currency": null,
+        "time_utc": null,
+        "minutes_to": null
+      },
+      "touch_probs": [
+        {
+          "k": 0.5,
+          "p": 0.887
+        },
+        {
+          "k": 1.0,
+          "p": 0.454
+        },
+        {
+          "k": 1.5,
+          "p": 0.201
+        },
+        {
+          "k": 2.0,
+          "p": 0.083
+        }
+      ],
+      "touch_reliable": true,
+      "band_5m_ok": true,
+      "sparkline_24": [
+        5.68,
+        4.6,
+        3.85,
+        4.12,
+        4.47,
+        3.67,
+        3.31,
+        3.53,
+        4.45,
+        3.68,
+        4.14,
+        3.76,
+        4.49,
+        3.03,
+        3.14,
+        2.99,
+        2.95,
+        2.52,
+        2.43,
+        2.48,
+        2.59,
+        2.21,
+        2.24,
+        2.35
+      ],
+      "cov99_news": 0.996
+    },
+    {
+      "pair": "EURGBP",
+      "mid": 0.87169,
+      "horizon_min": 15,
+      "expected_move_pips": 1.8,
+      "range90_pips": 2.71,
+      "range99_pips": 5.01,
+      "atr_range_pips": 3.58,
+      "activity": "Calm",
+      "session": "rollover",
+      "spread_pips": 0.99,
+      "cost_share": 0.547,
+      "news": {
+        "in_window": false,
+        "event": null,
+        "currency": null,
+        "time_utc": null,
+        "minutes_to": null
+      },
+      "touch_probs": [
+        {
+          "k": 0.5,
+          "p": 0.915
+        },
+        {
+          "k": 1.0,
+          "p": 0.507
+        },
+        {
+          "k": 1.5,
+          "p": 0.206
+        },
+        {
+          "k": 2.0,
+          "p": 0.073
+        }
+      ],
+      "touch_reliable": true,
+      "band_5m_ok": true,
+      "sparkline_24": [
+        4.98,
+        3.87,
+        3.86,
+        3.8,
+        3.22,
+        2.61,
+        2.51,
+        2.55,
+        2.59,
+        2.42,
+        2.49,
+        2.55,
+        2.44,
+        2.07,
+        2.02,
+        2.02,
+        2.34,
+        2.1,
+        2.04,
+        2.69,
+        2.95,
+        2.38,
+        2.4,
+        2.71
+      ],
+      "cov99_news": 0.992
+    },
+    {
+      "pair": "EURUSD",
+      "mid": 1.17475,
+      "horizon_min": 15,
+      "expected_move_pips": 1.92,
+      "range90_pips": 2.84,
+      "range99_pips": 5.26,
+      "atr_range_pips": 4.75,
+      "activity": "Calm",
+      "session": "rollover",
+      "spread_pips": 0.48,
+      "cost_share": 0.251,
+      "news": {
+        "in_window": false,
+        "event": null,
+        "currency": null,
+        "time_utc": null,
+        "minutes_to": null
+      },
+      "touch_probs": [
+        {
+          "k": 0.5,
+          "p": 0.882
+        },
+        {
+          "k": 1.0,
+          "p": 0.459
+        },
+        {
+          "k": 1.5,
+          "p": 0.203
+        },
+        {
+          "k": 2.0,
+          "p": 0.083
+        }
+      ],
+      "touch_reliable": true,
+      "band_5m_ok": true,
+      "sparkline_24": [
+        9.55,
+        8.56,
+        7.41,
+        7.02,
+        7.32,
+        6.5,
+        5.91,
+        5.38,
+        5.08,
+        6.63,
+        5.58,
+        6.33,
+        5.62,
+        6.83,
+        4.5,
+        4.82,
+        3.85,
+        3.76,
+        3.07,
+        3.11,
+        3.47,
+        3.65,
+        2.89,
+        2.84
+      ],
+      "cov99_news": 0.9921
+    },
+    {
+      "pair": "GBPUSD",
+      "mid": 1.3477,
+      "horizon_min": 15,
+      "expected_move_pips": 2.8,
+      "range90_pips": 4.07,
+      "range99_pips": 7.52,
+      "atr_range_pips": 7.67,
+      "activity": "Calm",
+      "session": "rollover",
+      "spread_pips": 1.32,
+      "cost_share": 0.472,
+      "news": {
+        "in_window": false,
+        "event": null,
+        "currency": null,
+        "time_utc": null,
+        "minutes_to": null
+      },
+      "touch_probs": [
+        {
+          "k": 0.5,
+          "p": 0.89
+        },
+        {
+          "k": 1.0,
+          "p": 0.466
+        },
+        {
+          "k": 1.5,
+          "p": 0.188
+        },
+        {
+          "k": 2.0,
+          "p": 0.079
+        }
+      ],
+      "touch_reliable": true,
+      "band_5m_ok": true,
+      "sparkline_24": [
+        12.19,
+        9.56,
+        9.99,
+        10.52,
+        8.94,
+        7.65,
+        6.36,
+        6.2,
+        8.57,
+        6.9,
+        7.1,
+        7.15,
+        7.82,
+        5.33,
+        5.49,
+        4.99,
+        4.9,
+        4.76,
+        4.61,
+        5.34,
+        5.6,
+        4.32,
+        3.75,
+        4.07
+      ],
+      "cov99_news": 0.9881
+    },
+    {
+      "pair": "USDCHF",
+      "mid": 0.79246,
+      "horizon_min": 15,
+      "expected_move_pips": 2.21,
+      "range90_pips": 3.18,
+      "range99_pips": 5.88,
+      "atr_range_pips": 5.13,
+      "activity": "Calm",
+      "session": "rollover",
+      "spread_pips": 0.93,
+      "cost_share": 0.42,
+      "news": {
+        "in_window": false,
+        "event": null,
+        "currency": null,
+        "time_utc": null,
+        "minutes_to": null
+      },
+      "touch_probs": [
+        {
+          "k": 0.5,
+          "p": 0.899
+        },
+        {
+          "k": 1.0,
+          "p": 0.482
+        },
+        {
+          "k": 1.5,
+          "p": 0.204
+        },
+        {
+          "k": 2.0,
+          "p": 0.084
+        }
+      ],
+      "touch_reliable": true,
+      "band_5m_ok": true,
+      "sparkline_24": [
+        7.48,
+        6.74,
+        6.24,
+        6.38,
+        5.61,
+        5.19,
+        4.83,
+        4.42,
+        7.08,
+        5.91,
+        6.36,
+        5.72,
+        6.3,
+        4.14,
+        4.42,
+        3.88,
+        3.75,
+        3.08,
+        3.04,
+        3.89,
+        3.28,
+        2.82,
+        2.98,
+        3.18
+      ],
+      "cov99_news": 0.992
+    },
+    {
+      "pair": "USDJPY",
+      "mid": 156.725,
+      "horizon_min": 15,
+      "expected_move_pips": 3.24,
+      "range90_pips": 3.93,
+      "range99_pips": 7.28,
+      "atr_range_pips": 7.61,
+      "activity": "Calm",
+      "session": "rollover",
+      "spread_pips": 0.66,
+      "cost_share": 0.204,
+      "news": {
+        "in_window": false,
+        "event": null,
+        "currency": null,
+        "time_utc": null,
+        "minutes_to": null
+      },
+      "touch_probs": [
+        {
+          "k": 0.5,
+          "p": 0.864
+        },
+        {
+          "k": 1.0,
+          "p": 0.462
+        },
+        {
+          "k": 1.5,
+          "p": 0.216
+        },
+        {
+          "k": 2.0,
+          "p": 0.098
+        }
+      ],
+      "touch_reliable": true,
+      "band_5m_ok": true,
+      "sparkline_24": [
+        10.59,
+        9.87,
+        9.14,
+        9.16,
+        8.45,
+        7.13,
+        5.95,
+        5.9,
+        7.74,
+        6.71,
+        7.58,
+        6.6,
+        7.7,
+        5.09,
+        5.62,
+        4.93,
+        5.29,
+        4.14,
+        4.25,
+        4.69,
+        4.65,
+        3.56,
+        3.77,
+        3.93
+      ],
+      "cov99_news": 0.9921
+    }
+  ]
+}

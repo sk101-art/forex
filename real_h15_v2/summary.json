@@ -1,0 +1,249 @@
+{
+ "EURUSD": {
+  "best": "Combo",
+  "models": [
+   {
+    "pair": "EURUSD",
+    "model": "Combo",
+    "qlike": 0.28413301211085445,
+    "pct_vs_sewma_cal": -6.907905205096954,
+    "dm_t_vs_sewma_cal": 17.57508305545294,
+    "dm_t_behind_best": NaN,
+    "in_mcs_10": true,
+    "mcs_p": 1.0,
+    "mcs_stability": "15/15",
+    "qlike_2023": 0.274791336800358,
+    "qlike_2024": 0.28381980572792725,
+    "qlike_2025": 0.29369909144366085,
+    "fit_seconds": 7.074527200000375,
+    "latency_us": 14556.355900000957
+   },
+   {
+    "pair": "EURUSD",
+    "model": "HAR",
+    "qlike": 0.28431988485459175,
+    "pct_vs_sewma_cal": -6.846679038361403,
+    "dm_t_vs_sewma_cal": 12.865143488487421,
+    "dm_t_behind_best": 0.17228734484748875,
+    "in_mcs_10": true,
+    "mcs_p": 1.0,
+    "mcs_stability": "15/15",
+    "qlike_2023": 0.2756336140667605,
+    "qlike_2024": 0.28291943256961893,
+    "qlike_2025": 0.29431925027248895,
+    "fit_seconds": 0.019551300000784977,
+    "latency_us": 6.323600000087026
+   },
+   {
+    "pair": "EURUSD",
+    "model": "HAR-Q",
+    "qlike": 0.2843867622098893,
+    "pct_vs_sewma_cal": -6.824767634780593,
+    "dm_t_vs_sewma_cal": 12.84701747456788,
+    "dm_t_behind_best": 0.23343461047758823,
+    "in_mcs_10": true,
+    "mcs_p": 1.0,
+    "mcs_stability": "15/15",
+    "qlike_2023": 0.2755040864031198,
+    "qlike_2024": 0.2829479403153731,
+    "qlike_2025": 0.2946188980911426,
+    "fit_seconds": 0.022764899999856425,
+    "latency_us": 5.128300000251329
+   },
+   {
+    "pair": "EURUSD",
+    "model": "SHAR-J",
+    "qlike": 0.28460618174126284,
+    "pct_vs_sewma_cal": -6.752877981189376,
+    "dm_t_vs_sewma_cal": 12.545553446778964,
+    "dm_t_behind_best": 0.4333047660577535,
+    "in_mcs_10": true,
+    "mcs_p": 1.0,
+    "mcs_stability": "15/15",
+    "qlike_2023": 0.2758680843515591,
+    "qlike_2024": 0.2831844794970715,
+    "qlike_2025": 0.2946780468708021,
+    "fit_seconds": 0.02237779999995837,
+    "latency_us": 6.739899999956833
+   },
+   {
+    "pair": "EURUSD",
+    "model": "GBM",
+    "qlike": 0.286819273748752,
+    "pct_vs_sewma_cal": -6.027790215355799,
+    "dm_t_vs_sewma_cal": 5.953830740153003,
+    "dm_t_behind_best": 1.2326234818233304,
+    "in_mcs_10": true,
+    "mcs_p": 0.554,
+    "mcs_stability": "15/15",
+    "qlike_2023": 0.2722498750679979,
+    "qlike_2024": 0.2834637244703952,
+    "qlike_2025": 0.3045933547649641,
+    "fit_seconds": 7.04430339999999,
+    "latency_us": 14549.964000001031
+   },
+   {
+    "pair": "EURUSD",
+    "model": "HAR-X rolling",
+    "qlike": 0.28705266042317423,
+    "pct_vs_sewma_cal": -5.951324428231053,
+    "dm_t_vs_sewma_cal": 11.63895170110652,
+    "dm_t_behind_best": 2.9093912066671317,
+    "in_mcs_10": false,
+    "mcs_p": 0.026,
+    "mcs_stability": "0/15",
+    "qlike_2023": 0.27922481570793756,
+    "qlike_2024": 0.2848489912359635,
+    "qlike_2025": 0.29700138734941794,
+    "fit_seconds": 1.4101403999993636,
+    "latency_us": 6.391899999925954
+   },
+   {
+    "pair": "EURUSD",
+    "model": "HAR-X",
+    "qlike": 0.288292635159852,
+    "pct_vs_sewma_cal": -5.545064540045108,
+    "dm_t_vs_sewma_cal": 11.897835345802976,
+    "dm_t_behind_best": 4.534816791387288,
+    "in_mcs_10": false,
+    "mcs_p": 0.0,
+    "mcs_stability": "0/15",
+    "qlike_2023": 0.27954035311025,
+    "qlike_2024": 0.28894351372521393,
+    "qlike_2025": 0.29631491325260356,
+    "fit_seconds": 0.03022380000038538,
+    "latency_us": 6.391899999925954
+   },
+   {
+    "pair": "EURUSD",
+    "model": "SEWMA",
+    "qlike": 0.3052171215363082,
+    "pct_vs_sewma_cal": 0.0,
+    "dm_t_vs_sewma_cal": NaN,
+    "dm_t_behind_best": 17.57508305545294,
+    "in_mcs_10": false,
+    "mcs_p": 0.0,
+    "mcs_stability": "0/15",
+    "qlike_2023": 0.2967357811715706,
+    "qlike_2024": 0.3075230753755098,
+    "qlike_2025": 0.31132305968474555,
+    "fit_seconds": 0.033877700000630284,
+    "latency_us": 1.9833500000459026
+   },
+   {
+    "pair": "EURUSD",
+    "model": "SEWMA+cal",
+    "qlike": 0.3052171215363082,
+    "pct_vs_sewma_cal": 0.0,
+    "dm_t_vs_sewma_cal": NaN,
+    "dm_t_behind_best": 17.57508305545294,
+    "in_mcs_10": false,
+    "mcs_p": 0.0,
+    "mcs_stability": "0/15",
+    "qlike_2023": 0.2967357811715706,
+    "qlike_2024": 0.3075230753755098,
+    "qlike_2025": 0.31132305968474555,
+    "fit_seconds": 0.033877700000630284,
+    "latency_us": 1.9833500000459026
+   },
+   {
+    "pair": "EURUSD",
+    "model": "EWMA",
+    "qlike": 0.41696987705796756,
+    "pct_vs_sewma_cal": 36.61418303113295,
+    "dm_t_vs_sewma_cal": -13.300369052799667,
+    "dm_t_behind_best": 15.343610257626432,
+    "in_mcs_10": false,
+    "mcs_p": 0.0,
+    "mcs_stability": "0/15",
+    "qlike_2023": 0.40892919722211235,
+    "qlike_2024": 0.4579717568823643,
+    "qlike_2025": 0.3841103028132145,
+    "fit_seconds": 0.036073100000066916,
+    "latency_us": 1.8217500000901055
+   }
+  ],
+  "intervals": [
+   {
+    "pair": "EURUSD",
+    "method": "global ACI",
+    "bucket": "asia",
+    "n": 21635,
+    "coverage": 0.8922116940143286,
+    "winkler": 12.071794123640261
+   },
+   {
+    "pair": "EURUSD",
+    "method": "global ACI",
+    "bucket": "london",
+    "n": 15558,
+    "coverage": 0.9010155546985473,
+    "winkler": 20.636248445253585
+   },
+   {
+    "pair": "EURUSD",
+    "method": "global ACI",
+    "bucket": "ny_pm",
+    "n": 18325,
+    "coverage": 0.9028103683492497,
+    "winkler": 16.751272800466953
+   },
+   {
+    "pair": "EURUSD",
+    "method": "global ACI",
+    "bucket": "overlap",
+    "n": 12446,
+    "coverage": 0.8946649525952113,
+    "winkler": 28.95876664837105
+   },
+   {
+    "pair": "EURUSD",
+    "method": "global ACI",
+    "bucket": "rollover",
+    "n": 5407,
+    "coverage": 0.930830405030516,
+    "winkler": 9.082375892413813
+   },
+   {
+    "pair": "EURUSD",
+    "method": "Mondrian ACI",
+    "bucket": "asia",
+    "n": 21635,
+    "coverage": 0.9000231107002542,
+    "winkler": 12.06269625184973
+   },
+   {
+    "pair": "EURUSD",
+    "method": "Mondrian ACI",
+    "bucket": "london",
+    "n": 15558,
+    "coverage": 0.9001156961048978,
+    "winkler": 20.57184507987448
+   },
+   {
+    "pair": "EURUSD",
+    "method": "Mondrian ACI",
+    "bucket": "ny_pm",
+    "n": 18325,
+    "coverage": 0.9000818553888131,
+    "winkler": 16.776309576332526
+   },
+   {
+    "pair": "EURUSD",
+    "method": "Mondrian ACI",
+    "bucket": "overlap",
+    "n": 12446,
+    "coverage": 0.9001285553591515,
+    "winkler": 28.91137203921963
+   },
+   {
+    "pair": "EURUSD",
+    "method": "Mondrian ACI",
+    "bucket": "rollover",
+    "n": 5407,
+    "coverage": 0.9001294618087664,
+    "winkler": 8.800081255959347
+   }
+  ]
+ }
+}

@@ -1,0 +1,24 @@
+# Secrets & local environment
+.env
+.env.*
+*.pem
+*.key
+*credentials*
+*secret*
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Next.js / Node
+web/node_modules/
+web/.next/
+web/out/
+
+# Raw market data & huge full-OOS CSVs (>50-200 MB, reproducible locally)
+download/
+**/forecasts_oos.csv
