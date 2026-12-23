@@ -1,8 +1,8 @@
 {
   "manifest_version": 1,
-  "generated_utc": "2026-12-23T15:49:46Z",
+  "generated_utc": "2026-12-23T16:27:41Z",
   "code": {
-    "git_commit_at_generation": "d1ab18d23e3863fd63f804fca32df71abec8a637",
+    "git_commit_at_generation": "0b39214eced5ec566b83234539563652b7306a4b",
     "note": "Outputs below were produced by fx_vol_lab.py runs before this commit; the lab code path (fit_and_forecast_from_series) is shared with the live API since commit d1ab18d."
   },
   "environment": {

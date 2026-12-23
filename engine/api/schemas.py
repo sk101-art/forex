@@ -32,7 +32,7 @@ class PairForecast(BaseModel):
     range90_path_dn_pips: float
     range99_path_up_pips: float
     range99_path_dn_pips: float
-    range99_pips: float
+    range99_pips: float | None = None
     atr_range_pips: float
     pip_value_usd_per_lot: float
     size_pct_of_normal: float
@@ -45,9 +45,12 @@ class PairForecast(BaseModel):
     news: NewsInfo
     touch_probs: list[TouchProbItem]
     touch_reliable: bool
+    touch_calib_err_pts: float | None = None
+    touch_calib_n: int | None = None
     band_5m_ok: bool
     sparkline_24: list[float]
-    cov99_news: float
+    cov99_news_backtest: float | None = None
+    cov99_news_backtest_n: int | None = None
 
 
 class ForecastResponse(BaseModel):

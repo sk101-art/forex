@@ -74,3 +74,16 @@ Every item from `FIX_INSTRUCTIONS.md` (v1.0, 23 Dec 2026), verified against repo
 | R6 Fair baselines and ablation | Partial | Plain (global) ACI vs Mondrian ACI ablation in `HEADLINE.md` from existing runs. Not done: SPCI baseline; separate ablations for online update and pooling (need raw data). | see git log |
 | R7 Copy | Done | "Noise-level stop", verdict badge "Rule of thumb: …" with a not-backtested tooltip, stop-out numbers labelled "simulation, spread only". | see git log |
 
+
+## Second review follow-up (23 Dec 2026)
+
+| Id | Status | Evidence |
+| --- | --- | --- |
+| A1 99% bands calibrated directly | Done | `engine/api/forecaster.py`: `range99_pips` from Mondrian ACI at alpha = 0.01 on end scores (was 1.85 × range90); path 99% cap of 2.2 × q90 removed. Replay fixtures set `range99_pips` to null (they were built with the multiplier; the field isn't shown in the UI). `tests/test_api.py::test_99_quantile_is_not_capped_at_a_multiple_of_90`. |
+| A2 No hardcoded coverage | Done | `cov99_news` (constant 0.99) replaced by `cov99_news_backtest` + `cov99_news_backtest_n` read from `results/runs/tail99_coverage.csv`. `test_no_hardcoded_coverage_fields`. |
+| A3 touch_reliable measured | Done | `touch_calibration_check`: older half predicts, newer half checks, worst error over k and side ≤ 3 pts with n ≥ 100; adds `touch_calib_err_pts`, `touch_calib_n`. Replay uses the 2024–2025 per-pair, per-bucket error. `test_touch_calibration_check_rules`. |
+| A4 Descriptive conditions label | Done | Badge shows "Lower est. cost / Moderate est. cost / Event or high cost"; reason text states the spread share and the rule thresholds. |
+| A5 Event-selection disclosure | Done | README Status, RESULTS §1 and methodology page state that US GDP/PPI were removed using 2020–2025 price response. Holdout runs a GDP/PPI sensitivity variant if `events_2026_with_gdp_ppi.csv` is present. |
+| A6 CI meaning | Done | README: green CI = software tests on synthetic bars; empirical check is `report_from_summaries --check` and full `make_all.py` with raw data. |
+| A7 Public demo link | Blocked | Needs a deploy target and account (for example Vercel) chosen by Sujay. |
+| A8 Paper-forecast loop, user test, 2026 holdout | Blocked | Need a feed provider, 5 traders, and official 2026 release dates. |

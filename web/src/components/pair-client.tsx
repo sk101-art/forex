@@ -102,7 +102,16 @@ export default function PairPage({ pair }: { pair: string }) {
   const stayHigh = pf ? pf.mid + pathUpPips * pip : 0;
 
   const verdict = pf?.verdict ?? (pf?.news.in_window || (pf?.cost_share ?? 0) >= 0.25 ? "Wait" : (pf?.cost_share ?? 0) >= 0.15 || pf?.activity === "Calm" ? "OK" : "Good");
-  const verdictReason = pf?.verdict_reason ?? (verdict === "Wait" ? "News or wide spread increases stop-out risk." : verdict === "OK" ? "Moderate spread share; check cost before entering." : "Normal-to-active conditions with low spread cost.");
+  const costPct = Math.round((pf?.cost_share ?? 0) * 100);
+  const verdictReason =
+    pf?.verdict_reason ??
+    (pf?.news.in_window
+      ? `Scheduled event inside this horizon. Spread is ${costPct}% of the expected move.`
+      : verdict === "Wait"
+        ? `High estimated cost: spread is ${costPct}% of the expected move (rule: 25% or more).`
+        : verdict === "OK"
+          ? `Moderate estimated cost: spread is ${costPct}% of the expected move.`
+          : `Lower estimated cost: spread is ${costPct}% of the expected move, no scheduled event.`);
 
   // C5: Export last 24h bars + current forecast summary CSV
   const handleExportCsv = () => {

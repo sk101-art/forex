@@ -12,6 +12,8 @@ Regenerated from the committed `events.csv` on 2026-12-23. The previous version 
 
 5-minute post-event volatility spikes (need raw bars to recompute) are listed in `PHASE_AB_RESULTS.md`, Phase A §1. §5 and the generated `HEADLINE.md` use this 567-event calendar.
 
+**Selection caveat.** US GDP and US PPI were removed after their 2020–2025 five-minute volatility response was measured (1.62× and 2.73×, the two weakest). That choice used price outcomes that overlap the 2023–2025 test period, so the news-hour results below are not a clean out-of-sample test of the event taxonomy. The 10-type taxonomy is frozen for the 2026 holdout, which will also report results with GDP and PPI included.
+
 Note: an origin's news flag is set when an event falls in `[origin, origin + H]`, inclusive of both ends, so an event exactly on the hour flags two adjacent hourly origins. This is why news-hour `n` (about 383 per pair at H = 60) exceeds the 277 test-period events.
 
 ## 2–4. Model tables, plain-ACI ablation and honest selection

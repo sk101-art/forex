@@ -115,8 +115,11 @@ def forecast_panel_from_bars(
         sess_live = session_bucket(Fl, use_news)
         q90_up = float(mondrian_aci(sc_up, sess_tr[cal], np.zeros(1), sess_live, alpha=0.10)[0])
         q90_dn = float(mondrian_aci(sc_dn, sess_tr[cal], np.zeros(1), sess_live, alpha=0.10)[0])
-        q99_up = float(min(mondrian_aci(sc_up, sess_tr[cal], np.zeros(1), sess_live, alpha=0.01)[0], q90_up * 2.2))
-        q99_dn = float(min(mondrian_aci(sc_dn, sess_tr[cal], np.zeros(1), sess_live, alpha=0.01)[0], q90_dn * 2.2))
+        # 99% path and end quantiles: calibrated directly at alpha = 0.01 in the same bucket, no cap
+        q99_up = float(mondrian_aci(sc_up, sess_tr[cal], np.zeros(1), sess_live, alpha=0.01)[0])
+        q99_dn = float(mondrian_aci(sc_dn, sess_tr[cal], np.zeros(1), sess_live, alpha=0.01)[0])
+        sc_end = np.abs(F["ret_fwd"].to_numpy()[cal]) / sig_hist[cal]
+        q99_end = float(mondrian_aci(sc_end, sess_tr[cal], np.zeros(1), sess_live, alpha=0.01)[0])
         p90_up = q90_up * exp_move_pips
         p90_dn = q90_dn * exp_move_pips
         p99_up = q99_up * exp_move_pips
@@ -151,6 +154,9 @@ def forecast_panel_from_bars(
         size_pct = size_pct_of_normal(typ_path, 0.5 * (p90_up + p90_dn))
         pip_usd = pip_value_usd_per_lot(pair, mid_now, gbpusd_mid=gbpusd_mid)
 
+        touch_reliable, touch_err_pts, touch_n = touch_calibration_check(sc_up, sc_dn, sess_tr[cal], sess_live[0])
+        cov99_bt, cov99_bt_n = backtest_cov99_news(pair)
+
         touch_probs = []
         for k in (0.5, 1.0, 1.5, 2.0):
             touch_probs.append({
@@ -174,7 +180,7 @@ def forecast_panel_from_bars(
             "range90_path_dn_pips": round(p90_dn, 2),
             "range99_path_up_pips": round(p99_up, 2),
             "range99_path_dn_pips": round(p99_dn, 2),
-            "range99_pips": round(r90_end * 1.85, 2),
+            "range99_pips": round(q99_end * exp_move_pips, 2),
             "atr_range_pips": round(atr_pips, 2),
             "pip_value_usd_per_lot": round(pip_usd, 4),
             "size_pct_of_normal": round(size_pct, 1),
@@ -186,12 +192,56 @@ def forecast_panel_from_bars(
             "cost_share": round(cost_share, 3),
             "news": news_obj,
             "touch_probs": touch_probs,
-            "touch_reliable": not in_news,
+            "touch_reliable": touch_reliable,
+            "touch_calib_err_pts": touch_err_pts,
+            "touch_calib_n": touch_n,
             "band_5m_ok": (horizon_min != 5) or (r90_end >= 3.0 * spr_pips),
             "sparkline_24": [round(float(x), 2) for x in (q90_end * hist_exp[-24:])],
-            "cov99_news": 0.99,
+            "cov99_news_backtest": cov99_bt,
+            "cov99_news_backtest_n": cov99_bt_n,
         }
     return out
+
+
+TOUCH_KS = (0.5, 1.0, 1.5, 2.0)
+TOUCH_MAX_ERR_PTS = 3.0
+TOUCH_MIN_N = 100
+
+
+def touch_calibration_check(sc_up, sc_dn, buckets, bucket_now) -> tuple[bool, float | None, int]:
+    """Causal check of touch-probability calibration in the current bucket.
+
+    Predict touch rates from the older half of the bucket's calibration window and compare them with
+    what happened in the newer half. Reliable only if the worst error over k and both sides is at most
+    3 percentage points and the newer half has at least 100 origins (the rule on the methodology page).
+    """
+    m = np.asarray(buckets) == bucket_now
+    up, dn = np.asarray(sc_up)[m], np.asarray(sc_dn)[m]
+    n = len(up)
+    half = n // 2
+    if n - half < TOUCH_MIN_N:
+        return False, None, int(n - half)
+    errs = []
+    for k in TOUCH_KS:
+        for s in (up, dn):
+            errs.append(abs(np.mean(s[:half] >= k) - np.mean(s[half:] >= k)) * 100.0)
+    err = float(max(errs))
+    return err <= TOUCH_MAX_ERR_PTS, round(err, 2), int(n - half)
+
+
+def backtest_cov99_news(pair: str) -> tuple[float | None, int | None]:
+    """Measured 99% band coverage in news hours from the 2024-2025 backtest (tail_and_heatmap.py).
+
+    This is a backtest figure, not live coverage; None if the results file is absent.
+    """
+    path = os.path.join(os.path.dirname(__file__), "..", "..", "results", "runs", "tail99_coverage.csv")
+    if not os.path.exists(path):
+        return None, None
+    t = pd.read_csv(path)
+    row = t[t["pair"] == pair]
+    if row.empty:
+        return None, None
+    return round(float(row["cov99_news"].iloc[0]), 4), int(row["n_news"].iloc[0])
 
 
 def forecast_pair_from_bars(

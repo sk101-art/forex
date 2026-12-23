@@ -60,7 +60,7 @@ export default function MethodologyPage() {
             <strong className="text-[var(--text)]">Exact pip values & constant-risk sizing (E7):</strong> USD pip value per standard lot is computed from live prices (<code className="font-mono text-xs">10</code> for USD-quoted pairs, <code className="font-mono text-xs">1000/mid</code> for USDJPY, <code className="font-mono text-xs">10/mid</code> for USDCHF, <code className="font-mono text-xs">10×GBPUSD</code> for EURGBP). Position size adjusts automatically to keep dollar risk constant.
           </li>
           <li>
-            In news hours, touch probabilities are hidden when rolling calibration error exceeds 3 percentage points (currently 1.85 pts across 2024–2025 OOS news hours;{" "}
+            Touch probabilities are hidden in any session or news bucket where the measured calibration error exceeds 3 percentage points, or where fewer than 100 recent origins exist to check it (live: older half of the window predicts, newer half is the check; replay: 2024–2025 backtest error per pair and bucket). The 99% bands are calibrated directly at 1% miss rate with no cap, and the 99% news coverage shown is a backtest figure with its sample size, not a live rate. Event types were chosen partly by looking at 2020–2025 price reactions: US GDP and US PPI were dropped because their spikes were small (1.6× and 2.7×), so news-hour results on 2023–2025 are not fully independent of that choice (2024–2025 backtest news error: 1.85 pts;{" "}
             <Link href="/track-record#calibration" className="text-[var(--accent-text,var(--accent))] underline underline-offset-2">
               see Track record calibration →
             </Link>

@@ -12,6 +12,9 @@
 
 - **The website is a historical replay** (data through 2025-12-31). No live feed is connected yet.
 - **2023–2025 is out-of-sample for model fitting but was used while designing the method**, so treat it as a development test. The untouched test is a 2026 holdout (`engine/holdout_2026.py`), which has not been run yet.
+- **Event selection used past price data.** US GDP and US PPI were removed from the "high-impact" calendar after measuring their 2020–2025 volatility spikes (1.6× and 2.7×, against 9×–135× for the rest). News-hour results for 2023–2025 therefore depend partly on outcomes from that period. The event taxonomy (10 types in `events.csv`) is frozen for the 2026 holdout, and the holdout will also report results with GDP and PPI added back.
+- **Green CI = software tests, not market evidence.** CI runs on synthetic bars because the licensed data isn't in the repo. The empirical results are checked by `python -m engine.report_from_summaries --check` (tables vs committed run summaries) and reproduced in full only with the raw data (`python make_all.py`).
+- **What the API outputs mean:** 90% and 99% bands are each calibrated directly (no fixed multiples or caps). `cov99_news_backtest` is a 2024–2025 backtest rate with its `n`, not live coverage. `touch_reliable` is true only when the measured calibration error in the current bucket is 3 pts or less over at least 100 origins. The conditions label (lower / moderate / event-or-high cost) is a fixed rule on spread share and news timing; it is not backtested and not a trade signal.
 - Provenance: [`results/MANIFEST.json`](results/MANIFEST.json). Generated tables: [`results/runs/HEADLINE.md`](results/runs/HEADLINE.md). Old runs: `results/archive/` (do not quote).
 
 ## Headline Results (2023–2025, 95% Day-Block Bootstrap CIs)
@@ -43,7 +46,7 @@
 
 ## How to Reproduce
 
-1. **Install Python dependencies** (Python `3.11.9` recommended):
+1. **Install Python dependencies** (Python 3.11):
    ```powershell
    pip install -r requirements.txt
    ```

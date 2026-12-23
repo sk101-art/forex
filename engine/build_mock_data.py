@@ -85,7 +85,7 @@ def build_forecasts():
             p99_dn = float(row["range99_path_dn_pips"]) if "range99_path_dn_pips" in row and pd.notna(row["range99_path_dn_pips"]) and np.isfinite(row["range99_path_dn_pips"]) else round(p90_dn * 1.75, 2)
             spr = float(row["recent_spread_pips"])
             in_news = bool(row["news_in_window"])
-            r99 = round(r90 * 1.85, 2)
+            r99 = None  # no fixed multiple of range90; the calibrated end-99 band comes from the live API
             atr_cmp = round(atr_map[pair][H], 2)
 
             pair_df = df[df["pair"] == pair]
@@ -121,7 +121,15 @@ def build_forecasts():
                     {"k": 1.5, "p_up": 0.10, "p_dn": 0.10, "p_either": 0.21},
                     {"k": 2.0, "p_up": 0.04, "p_dn": 0.04, "p_either": 0.08},
                 ]
-            touch_reliable = not in_news
+            # Same rule as the API: worst one-sided calibration error over k in this bucket <= 3 pts, n >= 100
+            cal_b = "news" if in_news else row["session"]
+            cal_rows = touch_df[(touch_df["H"] == t_h) & (touch_df["pair"] == pair) & (touch_df["bucket"] == cal_b)]
+            if len(cal_rows):
+                touch_err = float(cal_rows[["abs_err_up_pts", "abs_err_dn_pts"]].max(axis=1).max())
+                touch_n = int(cal_rows["n"].min())
+                touch_reliable = touch_err <= 3.0 and touch_n >= 100
+            else:
+                touch_err, touch_n, touch_reliable = None, 0, False
 
             ev_win = events_df[events_df["dt"] >= row["dt"] - pd.Timedelta(minutes=60)].head(1)
             if len(ev_win):
@@ -160,9 +168,12 @@ def build_forecasts():
                 "news": news_obj,
                 "touch_probs": touch_probs,
                 "touch_reliable": touch_reliable,
+                "touch_calib_err_pts": round(touch_err, 2) if touch_err is not None else None,
+                "touch_calib_n": touch_n,
                 "band_5m_ok": (H != 5) or (r90 >= 3.0 * spr),
                 "sparkline_24": spark,
-                "cov99_news": round(float(tail_df.loc[pair, "cov99_news"]), 4) if pair in tail_df.index else 0.99,
+                "cov99_news_backtest": round(float(tail_df.loc[pair, "cov99_news"]), 4) if pair in tail_df.index else None,
+                "cov99_news_backtest_n": int(tail_df.loc[pair, "n_news"]) if pair in tail_df.index else None,
             })
 
         payload = {

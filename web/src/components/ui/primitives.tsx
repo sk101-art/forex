@@ -184,8 +184,10 @@ export function VerdictBadge({ verdict }: { verdict: VerdictLevel }) {
   const variant =
     verdict === "Good" ? "ok" : verdict === "Wait" ? "bad" : "warn";
   return (
-    <span title="Rule of thumb from news timing, spread cost and activity. Not backtested and not a trade signal.">
-      <Badge variant={variant}>Rule of thumb: {verdict}</Badge>
+    <span title="Fixed rule: scheduled event in horizon, or spread 25%+ of expected move = event/high cost; spread 15%+ or calm = moderate cost. Not backtested and not a trade signal.">
+      <Badge variant={variant}>
+        {verdict === "Good" ? "Lower est. cost" : verdict === "OK" ? "Moderate est. cost" : "Event or high cost"}
+      </Badge>
     </span>
   );
 }

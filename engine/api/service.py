@@ -45,14 +45,20 @@ def compute_data_status(
 
 
 def compute_verdict(activity: str, cost_share: float, in_news: bool) -> tuple[VerdictLevel, str]:
-    """U6: Rule-based 'Is now a good time?' verdict combining activity, cost, and news."""
+    """U6: Descriptive conditions label from three inputs. A fixed rule, not backtested, not a trade signal.
+
+    Rules: scheduled event inside the horizon -> "Wait"; spread >= 25% of the expected move -> "Wait";
+    spread >= 15% of the expected move or Calm activity -> "OK"; otherwise "Good". The level names are kept
+    for API compatibility; the UI shows the descriptive reason, never the bare word.
+    """
+    pct = f"{100 * cost_share:.0f}%"
     if in_news:
-        return "Wait", "High-impact news in this window — wider stops and smaller size needed."
+        return "Wait", f"Scheduled event inside this horizon. Spread is {pct} of the expected move."
     if cost_share >= 0.25:
-        return "Wait", "Trading cost (spread) eats a quarter or more of the expected move."
+        return "Wait", f"High estimated cost: spread is {pct} of the expected move (rule: 25% or more)."
     if cost_share >= 0.15 or activity == "Calm":
-        return "OK", "Moderate cost share or quieter session; check the spread before entering."
-    return "Good", "Normal-to-active conditions with low spread cost relative to expected movement."
+        return "OK", f"Moderate estimated cost: spread is {pct} of the expected move, activity {activity.lower()}."
+    return "Good", f"Lower estimated cost: spread is {pct} of the expected move, no scheduled event."
 
 
 class LiveHistoryStore:

@@ -144,3 +144,44 @@ def test_l1_fx_vol_lab_parity(eurusd_m1):
         assert comp in live_fc["components"]
     assert abs(live_fc["raw_expected_move_pips"] - lab_exp) < 1e-6
     assert abs(live_fc["raw_range90_pips"] - lab_r90) < 1e-6
+
+
+def test_touch_calibration_check_rules():
+    """touch_reliable comes from a measured calibration error, not from 'not in news'."""
+    import numpy as np
+    from engine.api.forecaster import touch_calibration_check
+
+    rng = np.random.default_rng(0)
+    up, dn = np.abs(rng.standard_normal(4000)), np.abs(rng.standard_normal(4000))
+    b = np.array(["london"] * 4000)
+    ok, err, n = touch_calibration_check(up, dn, b, "london")
+    assert ok and err is not None and err <= 3.0 and n == 2000
+
+    shifted_up = np.r_[up[:2000], up[2000:] * 1.6]          # regime change in the newer half
+    ok2, err2, _ = touch_calibration_check(shifted_up, dn, b, "london")
+    assert not ok2 and err2 > 3.0
+
+    ok3, err3, n3 = touch_calibration_check(up[:150], dn[:150], b[:150], "london")   # too few origins
+    assert not ok3 and err3 is None and n3 < 100
+
+
+def test_99_quantile_is_not_capped_at_a_multiple_of_90():
+    """Heavy tails must be allowed to push q99 past 2.2 x q90 (the old cap)."""
+    import numpy as np
+    from engine.fx_edge_core import mondrian_aci
+
+    rng = np.random.default_rng(1)
+    sc = np.abs(rng.standard_t(2, 5000))
+    b = np.array(["news"] * 5000)
+    q90 = mondrian_aci(sc, b, np.zeros(1), np.array(["news"]), alpha=0.10)[0]
+    q99 = mondrian_aci(sc, b, np.zeros(1), np.array(["news"]), alpha=0.01)[0]
+    assert q99 > 2.2 * q90
+
+
+def test_no_hardcoded_coverage_fields():
+    import inspect
+    import engine.api.forecaster as f
+    src = inspect.getsource(f)
+    assert '"cov99_news": 0.99' not in src
+    assert "* 1.85" not in src and "* 2.2" not in src
+    assert '"touch_reliable": not in_news' not in src

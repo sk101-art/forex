@@ -7,7 +7,9 @@ Rules this script enforces (it refuses to run otherwise):
   3. `events_2026.csv` is committed at the tag (built from official 2026 release calendars BEFORE
      looking at any 2026 price data).
   4. 2026 bars exist: download/{PAIR}_M1_2026.parquet for all six pairs (same Dukascopy schema).
-  5. It has not been run before. results/holdout_2026/RUN.json is written once; a second run
+  5. If events_2026_with_gdp_ppi.csv exists (the same calendar plus US_GDP and US_PPI), a second
+     sensitivity run is made with it into results/holdout_2026/with_gdp_ppi/. Both are published.
+  6. It has not been run before. results/holdout_2026/RUN.json is written once; a second run
      needs --rerun-reason, which is recorded in that file next to the first result.
 
 Model choices, thresholds, buckets and metrics are whatever fx_vol_lab.py does at the tag.
@@ -32,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAIRS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCHF", "EURGBP"]
 TAG = "freeze-v1"
 OUT = ROOT / "results/holdout_2026"
-GUARDED = ["engine", "events.csv", "events_2026.csv"]
+GUARDED = ["engine", "events.csv", "events_2026.csv", "events_2026_with_gdp_ppi.csv"]
 
 
 def git(*args: str) -> str:
@@ -97,15 +99,24 @@ def main() -> None:
     ev.to_csv(ev_path, index=False)
     paths = [str(stitch(p)) for p in PAIRS]
 
+    variants = [("main", ev_path)]
+    alt = ROOT / "events_2026_with_gdp_ppi.csv"
+    if alt.exists():
+        alt_ev = pd.concat([pd.read_csv(ROOT / "events.csv"), pd.read_csv(alt)])
+        alt_path = OUT / "events_holdout_with_gdp_ppi.csv"
+        alt_ev.to_csv(alt_path, index=False)
+        variants.append(("with_gdp_ppi", alt_path))
+
     runs = []
-    for h in a.horizons:
-        out = OUT / f"h{h}"
+    for name, evp in variants:
+      for h in a.horizons:
+        out = OUT / (f"h{h}" if name == "main" else f"{name}/h{h}")
         cmd = [sys.executable, str(ROOT / "engine/fx_vol_lab.py"), "--pairs", *paths, "--oos-start", "2026-01-01",
-               "--horizon", str(h), "--events", str(ev_path), "--out", str(out)]
+               "--horizon", str(h), "--events", str(evp), "--out", str(out)]
         print(">>", " ".join(cmd))
         if subprocess.run(cmd, cwd=ROOT).returncode != 0:
-            fail(f"fx_vol_lab failed at H={h}")
-        runs.append({"horizon": h, "out": str(out.relative_to(ROOT))})
+            fail(f"fx_vol_lab failed at H={h} ({name})")
+        runs.append({"variant": name, "horizon": h, "out": str(out.relative_to(ROOT))})
 
     history["runs"].append({
         "utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

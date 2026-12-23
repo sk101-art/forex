@@ -29,7 +29,7 @@ export interface PairForecast {
   range90_path_dn_pips: number;
   range99_path_up_pips: number;
   range99_path_dn_pips: number;
-  range99_pips: number;
+  range99_pips: number | null;
   atr_range_pips: number;
   pip_value_usd_per_lot: number;
   size_pct_of_normal: number;
@@ -42,9 +42,12 @@ export interface PairForecast {
   news: NewsInfo;
   touch_probs: TouchProb[];
   touch_reliable: boolean;
+  touch_calib_err_pts?: number | null;
+  touch_calib_n?: number | null;
   band_5m_ok: boolean;
   sparkline_24?: number[];
-  cov99_news?: number;
+  cov99_news_backtest?: number | null;
+  cov99_news_backtest_n?: number | null;
 }
 
 export interface ForecastLatestResponse {
