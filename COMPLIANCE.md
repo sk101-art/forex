@@ -61,3 +61,16 @@ Every item from `FIX_INSTRUCTIONS.md` (v1.0, 23 Dec 2026), verified against repo
 | C5 | Done | `web/src/app/pair/[pair]/page.tsx::handleExportCsv` downloads last 24 bars + forecast CSV | `bbbebeb` |
 | C6 | Done | `web/src/components/app-shell.tsx` `⌘K`, `1/2/3`, `C`, `L`, `?` shortcut modal | `bbbebeb` |
 | User test | Blocked | External 5-trader usability test (<30s stop & size lookup + top 3 complaints) requires Sujay to run with 5 traders | — |
+
+## Review follow-up (23 Dec 2026)
+
+| Id | Status | Evidence | Commit |
+| --- | --- | --- | --- |
+| R1 Parity test runs in CI | Done | `tests/conftest.py::eurusd_m1` uses real bars if `download/` exists, otherwise deterministic synthetic bars; `test_l1_fx_vol_lab_parity` and `test_l1_l3_l4_live_replay_day` no longer skip or return early. `httpx` added to `requirements.txt`. 26 passed without raw data. | see git log |
+| R2 One event calendar | Done | `events.csv` = 567. Stale 663-event tables removed from `results/runs/RESULTS.md`; `results/runs/HEADLINE.md` generated from committed `summary.json` (news n = 383 / 554); CI runs `python -m engine.report_from_summaries --check`. Old runs moved to `results/archive/`. | see git log |
+| R3 Manifest | Partial | `results/MANIFEST.json` via `python -m engine.make_manifest`: code SHA, package versions, events hash and counts, protocol, 18 output hashes. Raw-data hashes are null until run on a machine with `download/`. Full 2023–2025 per-origin forecasts not committed. | see git log |
+| R4 Replay honesty | Done | Banner on every page (`data-testid="replay-banner"`), badge shows the data end date, `model_version` = `replay-ev567-oos2023-2025-data-to-2025-12-31`. | see git log |
+| R5 Freeze + 2026 holdout | Blocked | `engine/holdout_2026.py` refuses unless tag `freeze-v1` exists, guarded code is unchanged, the tree is clean, `events_2026.csv` and 2026 bars exist, and it hasn't run before. Needs: official 2026 release dates in `events_2026.csv`, then the tag, then 2026 Dukascopy bars. | see git log |
+| R6 Fair baselines and ablation | Partial | Plain (global) ACI vs Mondrian ACI ablation in `HEADLINE.md` from existing runs. Not done: SPCI baseline; separate ablations for online update and pooling (need raw data). | see git log |
+| R7 Copy | Done | "Noise-level stop", verdict badge "Rule of thumb: …" with a not-backtested tooltip, stop-out numbers labelled "simulation, spread only". | see git log |
+

@@ -8,11 +8,19 @@
 
 ---
 
-## Headline Results (2023–2025 Out-of-Sample, 95% Day-Block Bootstrap CIs)
+## Status
+
+- **The website is a historical replay** (data through 2025-12-31). No live feed is connected yet.
+- **2023–2025 is out-of-sample for model fitting but was used while designing the method**, so treat it as a development test. The untouched test is a 2026 holdout (`engine/holdout_2026.py`), which has not been run yet.
+- Provenance: [`results/MANIFEST.json`](results/MANIFEST.json). Generated tables: [`results/runs/HEADLINE.md`](results/runs/HEADLINE.md). Old runs: `results/archive/` (do not quote).
+
+## Headline Results (2023–2025, 95% Day-Block Bootstrap CIs)
+
+- **Fair ablation, same forecasts:** plain ACI without session/news buckets covers **78.1%–85.7%** in news hours; with buckets, **90.3%–91.1%**, and the Winkler interval score improves in **12 of 12** pair-horizons (−1.7% to −12.9%). See `HEADLINE.md`.
 
 - **News-hour 90% end-range calibration:** **90.77%** `[88.68%, 92.81%]` at `H=60m` (`n=2,296`) and **90.73%** `[89.19%, 92.41%]` at `H=15m` (`n=3,323`), vs. **68.82%** `[65.84%, 72.00%]` and **71.53%** `[69.47%, 73.77%]` for `EWMA × fixed multiplier`.
 - **One-sided path containment (stops & chart cones, E4):** **89.8%–90.8%** (`H=60m`) and **90.0%–90.8%** (`H=15m`) across all 6 session/news buckets.
-- **One-sided stop-out backtest (including spread, E2–E3):**
+- **Stop-out simulation (spread only, not real trading results; E2–E3):**
   - Across **all hours** at equal average stop size (`0.994×`), stop-out rates are virtually tied (**16.8% vs. 16.8%**, reduction `+0.81%` `[-3.51%, +4.75%]` at `60m`).
   - During **news hours**, widening the stop automatically (`2.83×`) and reducing lot size proportionally cuts one-sided stop-outs from **36.4% → 8.3%** (`+77.27%` reduction `[73.28%, 80.44%]`), lowering expected stop-out loss per 100 trades (at `$100` risk/trade) from **$3,636 → $835** at `H=60m`.
 - **One-sided touch probability calibration error (E1):** **0.55 pts** `[0.48, 0.63]` in regular sessions and **1.85 pts** `[1.46, 2.23]` in news hours at `H=60m`.
