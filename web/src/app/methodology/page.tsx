@@ -46,6 +46,9 @@ export default function MethodologyPage() {
           <li>
             <strong className="text-[var(--text)]">One-sided stop-out evaluation & expected loss (E2–E3):</strong> Stop-out backtests evaluate long stops (triggering on bid low) and short stops (triggering on ask high) separately including spread, and report expected loss from stop-outs per 100 trades (<code className="font-mono text-xs">stopout_rate × loss_per_stop</code>) at equal dollar risk per trade.
           </li>
+          <li>
+            <strong className="text-[var(--text)]">Exact pip values & constant-risk sizing (E7):</strong> USD pip value per standard lot is computed from live prices (<code className="font-mono text-xs">10</code> for USD-quoted pairs, <code className="font-mono text-xs">1000/mid</code> for USDJPY, <code className="font-mono text-xs">10/mid</code> for USDCHF, <code className="font-mono text-xs">10×GBPUSD</code> for EURGBP). Position size adjusts automatically to keep dollar risk constant.
+          </li>
           <li>In news hours, touch probabilities are hidden when rolling calibration error exceeds 3 percentage points.</li>
         </ul>
       </Card>
