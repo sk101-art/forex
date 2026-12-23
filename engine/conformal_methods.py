@@ -82,14 +82,17 @@ def spci(scores, alpha=0.10, lags=10, refit=500, window=2000, warm=500, n_estima
     n = len(scores)
     q = np.full(n, np.nan)
     X = _lagged(scores, lags)
-    model = None
-    for t in range(max(warm, lags + 50), n):
-        if model is None or (t - warm) % refit == 0:
-            lo = max(lags, t - window)
-            model = RandomForestQuantileRegressor(n_estimators=n_estimators, min_samples_leaf=10,
-                                                  random_state=seed, n_jobs=1)
-            model.fit(X[lo:t], scores[lo:t])
-        q[t] = max(float(model.predict(X[t:t + 1], quantiles=[1 - alpha])[0]), 0.0)
+    start = max(warm, lags + 50)
+    t = start
+    while t < n:
+        lo = max(lags, t - window)
+        model = RandomForestQuantileRegressor(n_estimators=n_estimators, min_samples_leaf=10,
+                                              random_state=seed, n_jobs=1)
+        model.fit(X[lo:t], scores[lo:t])
+        end = min(t + refit, n)
+        preds = model.predict(X[t:end], quantiles=[1 - alpha])
+        q[t:end] = np.maximum(np.asarray(preds, float), 0.0)
+        t = end
     return q
 
 
