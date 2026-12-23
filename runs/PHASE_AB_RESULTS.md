@@ -189,6 +189,21 @@ Replaced static 2023 calibration with a **strictly causal trailing 365-day per-b
 - Regular-session mean absolute calibration error drops to **0.32–1.36 pts** (`H=60m`) and **0.26–0.85 pts** (`H=15m`).
 - `news`-hour calibration error drops from **7.49 pts → 3.28 pts** (`H=60m`) and **6.48 pts → 2.99 pts** (`H=15m`).
 
+### E1 (Engine Fix): One-Sided vs Either-Side Touch Probability (`touch_prob_eval.py` → `runs/touch_prob_eval_onesided.csv`, 2024–2025 OOS)
+Previously, `touch_prob_eval.py` measured **either-side** touches (`max(|ret|) >= k * expected_move`), which is roughly **2×** the probability of touching a single one-sided price level (`+k` or `-k`). Updated to compute separate causal one-sided probabilities (`pred_up`, `pred_dn`) alongside `pred_either`:
+
+| Bucket | Old Either-Side Err (`H=60m`) | **E1 Up / Dn Err (`H=60m`)** | Old Either-Side Err (`H=15m`) | **E1 Up / Dn Err (`H=15m`)** | `k=1.0` Actual Up / Dn / Either (`H=60m`) |
+| :--- | ---: | ---: | ---: | ---: | :---: |
+| `asia` | 0.46 pts | **0.40 / 0.25 pts** | 0.47 pts | **0.32 / 0.29 pts** | 26.7% / 27.2% / 52.9% |
+| `london` | 0.61 pts | **0.44 / 0.44 pts** | 0.33 pts | **0.20 / 0.24 pts** | 25.6% / 26.0% / 50.9% |
+| `overlap` | 1.00 pts | **0.71 / 0.67 pts** | 0.64 pts | **0.43 / 0.38 pts** | 26.1% / 27.0% / 52.0% |
+| `ny_pm` | 0.32 pts | **0.24 / 0.44 pts** | 0.26 pts | **0.22 / 0.28 pts** | 25.8% / 25.2% / 50.0% |
+| `rollover` | 1.36 pts | **1.01 / 0.93 pts** | 0.85 pts | **0.68 / 0.53 pts** | 22.0% / 22.4% / 42.4% |
+| `news` | 3.28 pts | **2.08 / 1.61 pts** | 2.99 pts | **2.03 / 1.92 pts** | 28.1% / 27.3% / 50.1% |
+
+- At `k = 1.0` (`H=60m`), touching a single level occurs **25.6%–28.1%** (up) and **25.2%–27.3%** (down), vs **50.0%–52.9%** for touching *either* side.
+- One-sided calibration error is **0.24–1.01 pts** in regular sessions and **1.61–2.08 pts** in `news` hours (under 3 pts across every bucket at both `H=60m` and `H=15m`).
+
 ---
 
 ### B.4 (Updated): Honest Stop-Out Labeling & Constant-Risk Position Sizing (`stopout_backtest.py` → `runs/stopout_backtest.csv`, 2024–2025 OOS)

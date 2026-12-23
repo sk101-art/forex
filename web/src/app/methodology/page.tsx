@@ -37,6 +37,9 @@ export default function MethodologyPage() {
         <ul className="list-disc space-y-2 pl-5 text-[var(--text-muted)]">
           <li>Unscheduled geopolitical shocks or flash crashes outside the 567 scheduled releases can exceed even the 99% band.</li>
           <li>During 5-minute horizons on wider-spread pairs (EURGBP, AUDUSD, USDCHF), the 90% range can be smaller than 3× the trailing spread; the UI flags this automatically.</li>
+          <li>
+            <strong className="text-[var(--text)]">One-sided touch probabilities (E1):</strong> Touch probabilities report the chance of price reaching a <em>single</em> target level (+k or −k, ~26% at 1× expected move), not either side (~51%). Both directions are calibrated separately via causal trailing 365-day per-bucket empirical rates.
+          </li>
           <li>In news hours, touch probabilities are hidden when rolling calibration error exceeds 3 percentage points.</li>
         </ul>
       </Card>
