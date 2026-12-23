@@ -99,20 +99,26 @@ def run(period: str, H: int, out_dir: Path, methods=METHODS):
         Phi = np.column_stack([np.ones(len(F)), *(np.isfinite(pos[:, t]).astype(float) for t in range(3)), W @ kfit["m"]])
 
         Q = {}
+        import time as _t
+        def _timed(lbl, fn):
+            _t0 = _t.perf_counter()
+            res = fn()
+            print(f"  [H={H} {p}] {lbl:16s}: {_t.perf_counter()-_t0:5.1f}s", flush=True)
+            return res
         if "global_aci" in methods:
-            Q["global_aci"] = (sd_b, cm.aci(sc_b))
+            Q["global_aci"] = (sd_b, _timed("global_aci", lambda: cm.aci(sc_b)))
         if "mondrian_news" in methods:
-            Q["mondrian_news"] = (sd_b, cm.aci(sc_b, news_b))
+            Q["mondrian_news"] = (sd_b, _timed("mondrian_news", lambda: cm.aci(sc_b, news_b)))
         if "pid" in methods:
-            Q["pid"] = (sd_b, cm.pid(sc_b))
+            Q["pid"] = (sd_b, _timed("pid", lambda: cm.pid(sc_b)))
         if "spci" in methods:
-            Q["spci"] = (sd_b, cm.spci(sc_b))
+            Q["spci"] = (sd_b, _timed("spci", lambda: cm.spci(sc_b)))
         if "kernel_tier" in methods:
-            Q["kernel_tier"] = (sd_k, cm.aci(sc_k, tier_b))
+            Q["kernel_tier"] = (sd_k, _timed("kernel_tier", lambda: cm.aci(sc_k, tier_b)))
         if "cond_conformal" in methods:
-            Q["cond_conformal"] = (sd_b, cm.cond_conformal(sc_b, Phi))
+            Q["cond_conformal"] = (sd_b, _timed("cond_conformal", lambda: cm.cond_conformal(sc_b, Phi)))
         if "hybrid" in methods:
-            qh, use_k = cm.hybrid(sc_b, sc_k, is_ev, tier_b)
+            qh, use_k = _timed("hybrid", lambda: cm.hybrid(sc_b, sc_k, is_ev, tier_b))
             Q["hybrid"] = (np.where(use_k, sd_k, sd_b), qh)
 
         df = pd.DataFrame({"time_utc": F.index, "pair": p, "test": te, "event": is_ev, "tier": top,

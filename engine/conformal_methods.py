@@ -87,7 +87,7 @@ def spci(scores, alpha=0.10, lags=10, refit=500, window=2000, warm=500, n_estima
     while t < n:
         lo = max(lags, t - window)
         model = RandomForestQuantileRegressor(n_estimators=n_estimators, min_samples_leaf=10,
-                                              random_state=seed, n_jobs=1)
+                                              random_state=seed, n_jobs=-1)
         model.fit(X[lo:t], scores[lo:t])
         end = min(t + refit, n)
         preds = model.predict(X[t:end], quantiles=[1 - alpha])
@@ -111,7 +111,8 @@ def cond_conformal(scores, Phi, alpha=0.10, gamma=0.005, refit=250, window=4000,
             lvl = float(np.clip(1 - a, 0.5, 0.995))
             model = QuantileRegressor(quantile=lvl, alpha=0.0, solver="highs").fit(Phi[lo:t], scores[lo:t])
             model_a = a
-        q[t] = max(float(model.predict(Phi[t:t + 1])[0]), 0.0)
+            coef, intercept = model.coef_, float(model.intercept_)
+        q[t] = max(float(intercept + Phi[t] @ coef), 0.0)
         a += gamma * (alpha - float(scores[t] > q[t]))
     return q
 
