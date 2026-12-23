@@ -70,7 +70,7 @@ export default function PairPage({ pair }: { pair: string }) {
   const horizonText = horizon === 60 ? "next hour" : `next ${horizon} minutes`;
   const pip = pipSize(pair);
 
-  // W4: Side-aware one-sided path range for safe stop & sizing
+  // W4: Side-aware one-sided path range for noise-level stop & sizing
   const pathUpPips = pf?.range90_path_up_pips ?? pf?.range90_pips ?? 10;
   const pathDnPips = pf?.range90_path_dn_pips ?? pf?.range90_pips ?? 10;
   const { stopPips, stopPrice } = computeSafeStop(
@@ -274,7 +274,7 @@ export default function PairPage({ pair }: { pair: string }) {
           <Card className="p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[var(--text-muted)] flex items-center gap-1">
-                Safe stop &amp; position size
+                Noise-level stop &amp; position size
                 <InfoTip text="Uses the one-sided path range so normal noise hits your stop less than 1 in 10 times, with exact USD pip value." />
               </span>
               <div className="inline-flex rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs">

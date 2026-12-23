@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useUIStore } from "@/lib/store";
-import { fetchForecastLatest } from "@/lib/api";
+import { fetchForecastLatest, IS_REPLAY_MODE } from "@/lib/api";
 import { DataStatusBadge, Button } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 import type { HorizonMin } from "@/lib/types";
@@ -226,6 +226,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <main className="flex-1 min-w-0 px-4 py-6 pb-20 md:pb-8 max-w-7xl mx-auto w-full">
+          {(IS_REPLAY_MODE || data?.data_status === "replay") && (
+            <div
+              role="status"
+              data-testid="replay-banner"
+              className="mb-5 rounded-lg border border-[var(--warn)] bg-[var(--elev-2)] px-4 py-3 text-sm"
+            >
+              <strong className="text-[var(--text)]">Historical replay, not live.</strong>{" "}
+              <span className="text-[var(--text-muted)]">
+                Every number on this site is a past forecast, with data through{" "}
+                <span className="tabular-nums text-[var(--text)]">
+                  {data?.generated_at ? data.generated_at.slice(0, 10) : "2025-12-31"}
+                </span>
+                . Nothing here reflects today&apos;s market.
+              </span>
+            </div>
+          )}
           {children}
         </main>
       </div>

@@ -97,7 +97,7 @@ export function evaluateAlertTriggers(
       out.push({
         id: `news-${p.pair}-${p.news.event}`,
         title: `${p.pair}: ${p.news.currency} ${p.news.event} in ${p.news.minutes_to}m`,
-        body: "Expect wider swings; check safe stop and lot size.",
+        body: "Expect wider swings; check the noise-level stop and lot size.",
       });
     }
     if (rules.calmToBusy && prevActivity[p.pair] === "Calm" && p.activity === "Busy") {

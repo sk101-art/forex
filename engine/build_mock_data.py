@@ -167,7 +167,7 @@ def build_forecasts():
 
         payload = {
             "generated_at": latest_t.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "model_version": "2026-12-22",
+            "model_version": "replay-ev567-oos2023-2025-data-to-" + latest_t.strftime("%Y-%m-%d"),
             "data_status": "replay",
             "pairs": pairs_payload,
         }

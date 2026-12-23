@@ -91,7 +91,7 @@ export default function HomePage() {
         <div className="max-w-2xl">
           <h1 className="text-2xl font-semibold tracking-tight">Market now</h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            See how far each currency pair is likely to move next, where a stop is safe from normal noise, and when news or costs make trading a bad idea.
+            See how far each currency pair is likely to move next, how far a stop needs to be to sit outside normal noise, and when news or costs make trading a bad idea.
           </p>
         </div>
         <div className="text-xs text-[var(--text-muted)] flex items-center gap-1.5 shrink-0">
@@ -115,7 +115,7 @@ export default function HomePage() {
                   <strong className="text-[var(--text)]">1. Likely range:</strong> How far price is likely to end up, and the wider stay-within band for stops.
                 </div>
                 <div>
-                  <strong className="text-[var(--text)]">2. Safe stop &amp; size:</strong> On any pair page, pick Long/Short and your risk % to get an exact lot size.
+                  <strong className="text-[var(--text)]">2. Noise-level stop &amp; size:</strong> On any pair page, pick Long/Short and your risk % to get an exact lot size.
                 </div>
                 <div>
                   <strong className="text-[var(--text)]">3. Proof:</strong> Every hit-rate claim links directly to live &amp; 2023–2025 results on{" "}

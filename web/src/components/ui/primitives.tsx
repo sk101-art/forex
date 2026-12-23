@@ -183,7 +183,11 @@ export function ActivityBadge({ activity }: { activity: ActivityLevel }) {
 export function VerdictBadge({ verdict }: { verdict: VerdictLevel }) {
   const variant =
     verdict === "Good" ? "ok" : verdict === "Wait" ? "bad" : "warn";
-  return <Badge variant={variant}>{verdict}</Badge>;
+  return (
+    <span title="Rule of thumb from news timing, spread cost and activity. Not backtested and not a trade signal.">
+      <Badge variant={variant}>Rule of thumb: {verdict}</Badge>
+    </span>
+  );
 }
 
 export function CostChip({
@@ -219,7 +223,7 @@ export function DataStatusBadge({
     return (
       <Badge variant="accent" className="tabular-nums">
         <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
-        Replay data {timeLabel ? `· ${timeLabel}` : ""}
+        Historical replay{generatedAt ? ` · data to ${generatedAt.slice(0, 10)}` : ""}
       </Badge>
     );
   }

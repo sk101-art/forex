@@ -148,7 +148,7 @@ export default function TrackRecordPage() {
           </Card>
 
           <Card className="p-4 space-y-1">
-            <div className="text-xs text-[var(--text-muted)]">News-hour one-sided stop-out reduction</div>
+            <div className="text-xs text-[var(--text-muted)]">News-hour stop-out reduction (simulation, spread only)</div>
             <div className="text-2xl font-semibold tabular-nums text-[var(--accent-text,var(--accent))]">
               {ciStopNews ? `+${ciStopNews.estimate.toFixed(1)}%` : "+77.3%"}
             </div>
@@ -236,7 +236,7 @@ export default function TrackRecordPage() {
       <Card id="stopouts" className="p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-medium">
-            One-sided stop-out backtest with spread (60m, 2024–2025 OOS, $100 risk/trade)
+            Stop-out simulation, spread only (60m, 2024–2025, $100 risk per trade). Not real trading results.
           </h3>
           <Badge variant="accent">E2 &amp; E3 verified</Badge>
         </div>
