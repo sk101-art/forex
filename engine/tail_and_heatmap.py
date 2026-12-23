@@ -41,8 +41,8 @@ oos["move_to_spread"] = oos["expected_move_pips"] / np.maximum(oos["recent_sprea
 hm = oos.groupby(["pair", "dow_num", "dow", "utc_hour"], as_index=False)[
     ["expected_move_pips", "recent_spread_pips", "move_to_spread"]
 ].median()
-hm.to_csv("runs/best_time_heatmap.csv", index=False)
-print("\nSaved runs/best_time_heatmap.csv:", len(hm), "rows")
+hm.to_csv("results/runs/best_time_heatmap.csv", index=False)
+print("\nSaved results/runs/best_time_heatmap.csv:", len(hm), "rows")
 agg_hm = oos.groupby(["dow_num", "dow", "utc_hour"], as_index=False)["move_to_spread"].median()
 print("\nTop 10 best (day, UTC hour) windows across all 6 pairs (median expected_move / recent_spread):")
 print(agg_hm.sort_values("move_to_spread", ascending=False).head(10).round(2).to_string(index=False))

@@ -9,8 +9,14 @@
       "horizon_min": 15,
       "expected_move_pips": 1.75,
       "range90_pips": 2.35,
+      "range90_path_up_pips": 2.82,
+      "range90_path_dn_pips": 2.63,
+      "range99_path_up_pips": 5.39,
+      "range99_path_dn_pips": 4.75,
       "range99_pips": 4.35,
       "atr_range_pips": 3.34,
+      "pip_value_usd_per_lot": 10.0,
+      "size_pct_of_normal": 118.0,
       "activity": "Calm",
       "session": "rollover",
       "spread_pips": 1.17,
@@ -25,19 +31,27 @@
       "touch_probs": [
         {
           "k": 0.5,
-          "p": 0.887
+          "p_up": 0.528,
+          "p_dn": 0.529,
+          "p_either": 0.887
         },
         {
           "k": 1.0,
-          "p": 0.454
+          "p_up": 0.237,
+          "p_dn": 0.239,
+          "p_either": 0.454
         },
         {
           "k": 1.5,
-          "p": 0.201
+          "p_up": 0.095,
+          "p_dn": 0.112,
+          "p_either": 0.201
         },
         {
           "k": 2.0,
-          "p": 0.083
+          "p_up": 0.039,
+          "p_dn": 0.046,
+          "p_either": 0.083
         }
       ],
       "touch_reliable": true,
@@ -76,8 +90,14 @@
       "horizon_min": 15,
       "expected_move_pips": 1.8,
       "range90_pips": 2.71,
+      "range90_path_up_pips": 2.77,
+      "range90_path_dn_pips": 3.04,
+      "range99_path_up_pips": 4.87,
+      "range99_path_dn_pips": Infinity,
       "range99_pips": 5.01,
       "atr_range_pips": 3.58,
+      "pip_value_usd_per_lot": 13.4737,
+      "size_pct_of_normal": 106.5,
       "activity": "Calm",
       "session": "rollover",
       "spread_pips": 0.99,
@@ -92,19 +112,27 @@
       "touch_probs": [
         {
           "k": 0.5,
-          "p": 0.915
+          "p_up": 0.571,
+          "p_dn": 0.576,
+          "p_either": 0.915
         },
         {
           "k": 1.0,
-          "p": 0.507
+          "p_up": 0.27,
+          "p_dn": 0.263,
+          "p_either": 0.507
         },
         {
           "k": 1.5,
-          "p": 0.206
+          "p_up": 0.106,
+          "p_dn": 0.104,
+          "p_either": 0.206
         },
         {
           "k": 2.0,
-          "p": 0.073
+          "p_up": 0.038,
+          "p_dn": 0.035,
+          "p_either": 0.073
         }
       ],
       "touch_reliable": true,
@@ -143,8 +171,14 @@
       "horizon_min": 15,
       "expected_move_pips": 1.92,
       "range90_pips": 2.84,
+      "range90_path_up_pips": 3.02,
+      "range90_path_dn_pips": 3.46,
+      "range99_path_up_pips": 7.1,
+      "range99_path_dn_pips": 6.48,
       "range99_pips": 5.26,
       "atr_range_pips": 4.75,
+      "pip_value_usd_per_lot": 10.0,
+      "size_pct_of_normal": 97.2,
       "activity": "Calm",
       "session": "rollover",
       "spread_pips": 0.48,
@@ -159,19 +193,27 @@
       "touch_probs": [
         {
           "k": 0.5,
-          "p": 0.882
+          "p_up": 0.544,
+          "p_dn": 0.511,
+          "p_either": 0.882
         },
         {
           "k": 1.0,
-          "p": 0.459
+          "p_up": 0.252,
+          "p_dn": 0.225,
+          "p_either": 0.459
         },
         {
           "k": 1.5,
-          "p": 0.203
+          "p_up": 0.108,
+          "p_dn": 0.099,
+          "p_either": 0.203
         },
         {
           "k": 2.0,
-          "p": 0.083
+          "p_up": 0.044,
+          "p_dn": 0.04,
+          "p_either": 0.083
         }
       ],
       "touch_reliable": true,
@@ -210,8 +252,14 @@
       "horizon_min": 15,
       "expected_move_pips": 2.8,
       "range90_pips": 4.07,
+      "range90_path_up_pips": 5.17,
+      "range90_path_dn_pips": 4.24,
+      "range99_path_up_pips": Infinity,
+      "range99_path_dn_pips": Infinity,
       "range99_pips": 7.52,
       "atr_range_pips": 7.67,
+      "pip_value_usd_per_lot": 10.0,
+      "size_pct_of_normal": 96.0,
       "activity": "Calm",
       "session": "rollover",
       "spread_pips": 1.32,
@@ -226,19 +274,27 @@
       "touch_probs": [
         {
           "k": 0.5,
-          "p": 0.89
+          "p_up": 0.56,
+          "p_dn": 0.526,
+          "p_either": 0.89
         },
         {
           "k": 1.0,
-          "p": 0.466
+          "p_up": 0.261,
+          "p_dn": 0.228,
+          "p_either": 0.466
         },
         {
           "k": 1.5,
-          "p": 0.188
+          "p_up": 0.104,
+          "p_dn": 0.086,
+          "p_either": 0.188
         },
         {
           "k": 2.0,
-          "p": 0.079
+          "p_up": 0.042,
+          "p_dn": 0.037,
+          "p_either": 0.079
         }
       ],
       "touch_reliable": true,
@@ -277,8 +333,14 @@
       "horizon_min": 15,
       "expected_move_pips": 2.21,
       "range90_pips": 3.18,
+      "range90_path_up_pips": 3.33,
+      "range90_path_dn_pips": 3.92,
+      "range99_path_up_pips": 6.14,
+      "range99_path_dn_pips": 5.79,
       "range99_pips": 5.88,
       "atr_range_pips": 5.13,
+      "pip_value_usd_per_lot": 12.6189,
+      "size_pct_of_normal": 119.8,
       "activity": "Calm",
       "session": "rollover",
       "spread_pips": 0.93,
@@ -293,19 +355,27 @@
       "touch_probs": [
         {
           "k": 0.5,
-          "p": 0.899
+          "p_up": 0.571,
+          "p_dn": 0.563,
+          "p_either": 0.899
         },
         {
           "k": 1.0,
-          "p": 0.482
+          "p_up": 0.258,
+          "p_dn": 0.255,
+          "p_either": 0.482
         },
         {
           "k": 1.5,
-          "p": 0.204
+          "p_up": 0.104,
+          "p_dn": 0.106,
+          "p_either": 0.204
         },
         {
           "k": 2.0,
-          "p": 0.084
+          "p_up": 0.041,
+          "p_dn": 0.043,
+          "p_either": 0.084
         }
       ],
       "touch_reliable": true,
@@ -344,8 +414,14 @@
       "horizon_min": 15,
       "expected_move_pips": 3.24,
       "range90_pips": 3.93,
+      "range90_path_up_pips": 4.29,
+      "range90_path_dn_pips": 5.21,
+      "range99_path_up_pips": 13.64,
+      "range99_path_dn_pips": 9.14,
       "range99_pips": 7.28,
       "atr_range_pips": 7.61,
+      "pip_value_usd_per_lot": 6.3806,
+      "size_pct_of_normal": 132.3,
       "activity": "Calm",
       "session": "rollover",
       "spread_pips": 0.66,
@@ -360,19 +436,27 @@
       "touch_probs": [
         {
           "k": 0.5,
-          "p": 0.864
+          "p_up": 0.51,
+          "p_dn": 0.511,
+          "p_either": 0.864
         },
         {
           "k": 1.0,
-          "p": 0.462
+          "p_up": 0.235,
+          "p_dn": 0.245,
+          "p_either": 0.462
         },
         {
           "k": 1.5,
-          "p": 0.216
+          "p_up": 0.103,
+          "p_dn": 0.116,
+          "p_either": 0.216
         },
         {
           "k": 2.0,
-          "p": 0.098
+          "p_up": 0.043,
+          "p_dn": 0.056,
+          "p_either": 0.098
         }
       ],
       "touch_reliable": true,
