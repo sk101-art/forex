@@ -1,8 +1,8 @@
 {
   "manifest_version": 1,
-  "generated_utc": "2026-12-23T16:27:41Z",
+  "generated_utc": "2026-12-23T18:17:40Z",
   "code": {
-    "git_commit_at_generation": "0b39214eced5ec566b83234539563652b7306a4b",
+    "git_commit_at_generation": "2f625c9aa4d9e8be8787323f0563761673fc42ab",
     "note": "Outputs below were produced by fx_vol_lab.py runs before this commit; the lab code path (fit_and_forecast_from_series) is shared with the live API since commit d1ab18d."
   },
   "environment": {
@@ -10,7 +10,7 @@
     "packages": {
       "numpy": "2.4.6",
       "pandas": "3.1.1",
-      "scikit-learn": "1.8.0",
+      "scikit-learn": "1.10.0",
       "lightgbm": null,
       "scipy": "1.15.3",
       "pyarrow": "26.0.1",
@@ -82,7 +82,7 @@
     "train_and_tune": "2020-01-01 .. 2022-12-31 (models fit causally; online-blend weights and ACI update forward in time)",
     "test": "2023-01-01 .. 2025-12-31",
     "test_status": "used during method development, so in-sample for design choices",
-    "untouched_holdout": "2026-01-01 .. 2026-12-31, run once by engine/holdout_2026.py after tag freeze-v1",
+    "untouched_holdout": "2026-01-01 .. 2026-12-31, run once by engine/holdout_2026.py after tag freeze-v2",
     "horizons_min": [
       5,
       15,

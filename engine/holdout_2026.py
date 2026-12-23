@@ -31,6 +31,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 PAIRS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCHF", "EURGBP"]
 TAG = "freeze-v2"
+# The 2026 calendar can only be finished after the main freeze. It goes in a second tag whose ONLY
+# difference from freeze-v2 is events_2026.csv (checked below), so the model stays frozen.
+FORWARD_TAG = "freeze-v2.1"
+FORWARD_ONLY_FILES = {"events_2026.csv"}
 OUT = ROOT / "results/holdout_2026"
 # Everything that can change a holdout number: model and scoring code, calendars, tier definitions,
 # cleaning rules, the method-selection rule and the report generator. Any diff from the tag refuses the run.
@@ -54,17 +58,17 @@ def fail(msg: str) -> None:
     sys.exit(2)
 
 
-def check_freeze(required=("events_2026.csv", "docs/PROTOCOL_V2.md")) -> str:
+def check_freeze(required=("events_2026.csv", "docs/PROTOCOL_V2.md"), tag: str = TAG) -> str:
     try:
-        tag_sha = git("rev-list", "-n", "1", TAG)
+        tag_sha = git("rev-list", "-n", "1", tag)
     except subprocess.CalledProcessError:
-        fail(f"tag {TAG} does not exist. Commit events_2026.csv, then `git tag {TAG}` and push the tag.")
+        fail(f"tag {tag} does not exist. See docs/PROTOCOL_V2.md and docs/AGENT_HANDOFF.md.")
     head = git("rev-parse", "HEAD")
     if subprocess.run(["git", "merge-base", "--is-ancestor", tag_sha, head], cwd=ROOT).returncode != 0:
-        fail(f"HEAD is not {TAG} or a descendant of it.")
+        fail(f"HEAD is not {tag} or a descendant of it.")
     changed = git("diff", "--name-only", tag_sha, head, "--", *GUARDED)
     if changed:
-        fail(f"model code or calendars changed since {TAG}:\n{changed}")
+        fail(f"model code or calendars changed since {tag}:\n{changed}")
     dirty = git("status", "--porcelain", "--", *GUARDED)
     if dirty:
         fail(f"uncommitted changes under guarded paths:\n{dirty}")
@@ -89,7 +93,7 @@ def stitch(pair: str) -> Path:
     for f in (old, new):
         if not f.exists():
             fail(f"missing {f.relative_to(ROOT)}")
-    check_downloaded_after_tag([new], git("rev-list", "-n", "1", TAG))
+    check_downloaded_after_tag([new], git("rev-list", "-n", "1", FORWARD_TAG))
     a, b = pd.read_parquet(old), pd.read_parquet(new)
     if list(a.columns) != list(b.columns):
         fail(f"{pair}: 2026 file columns {list(b.columns)} differ from 2020-2025 {list(a.columns)}")
@@ -100,13 +104,31 @@ def stitch(pair: str) -> Path:
     return out
 
 
+def check_forward_tag() -> str:
+    """freeze-v2.1 must descend from freeze-v2 and differ from it in guarded paths only by events_2026.csv."""
+    try:
+        base = git("rev-list", "-n", "1", TAG)
+    except subprocess.CalledProcessError:
+        fail(f"tag {TAG} does not exist. See docs/PROTOCOL_V2.md and docs/AGENT_HANDOFF.md.")
+    try:
+        fwd = git("rev-list", "-n", "1", FORWARD_TAG)
+    except subprocess.CalledProcessError:
+        fail(f"tag {FORWARD_TAG} does not exist: commit events_2026.csv on top of {TAG}, tag it {FORWARD_TAG}, push.")
+    if subprocess.run(["git", "merge-base", "--is-ancestor", base, fwd], cwd=ROOT).returncode != 0:
+        fail(f"{FORWARD_TAG} does not descend from {TAG}")
+    diff = set(filter(None, git("diff", "--name-only", base, fwd, "--", *GUARDED).splitlines()))
+    if diff - FORWARD_ONLY_FILES:
+        fail(f"{FORWARD_TAG} changes guarded files other than events_2026.csv: {sorted(diff - FORWARD_ONLY_FILES)}")
+    return check_freeze(tag=FORWARD_TAG)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--horizons", type=int, nargs="+", default=[60, 15])
     ap.add_argument("--rerun-reason", default=None)
     a = ap.parse_args()
 
-    tag_sha = check_freeze()
+    tag_sha = check_forward_tag()
     run_file = OUT / "RUN.json"
     history = json.loads(run_file.read_text()) if run_file.exists() else {"runs": []}
     if history["runs"] and not a.rerun_reason:
@@ -127,7 +149,7 @@ def main() -> None:
 
     history["runs"].append({
         "utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "tag": TAG, "tag_commit": tag_sha, "head_commit": git("rev-parse", "HEAD"),
+        "tag": FORWARD_TAG, "tag_commit": tag_sha, "head_commit": git("rev-parse", "HEAD"),
         "score_period": "2026-01-01 .. end of 2026 data", "horizons": runs,
         "rerun_reason": a.rerun_reason,
     })

@@ -99,3 +99,28 @@ def test_calendar_validator(tmp_path):
     bad.to_csv(p, index=False)
     e = validate(str(p))
     assert any("official" in x for x in e) and any("DST" in x for x in e)
+
+
+def test_selection_rule_and_primary_test(tmp_path):
+    import json
+    from engine.report_v2 import select_candidate, primary_test, report
+    S = {60: {"EURUSD": {"kernel_tier": {"event": {"n": 100, "winkler": 9.0}},
+                         "hybrid": {"event": {"n": 100, "winkler": 8.0}},
+                         "cond_conformal": {"event": {"n": 100, "winkler": 10.0}},
+                         "mondrian_news": {"event": {"n": 100, "winkler": 11.0}}}}}
+    assert select_candidate(S)[0] == "hybrid"
+    rng = np.random.default_rng(0)
+    n = 2000
+    t = pd.date_range("2024-01-01", periods=n, freq="h", tz="UTC")
+    ev = rng.random(n) < 0.2
+    ref = rng.gamma(2, 1, n)
+    P = pd.DataFrame({"time_utc": t, "test": True, "event": ev, "hybrid_winkler": ref * 0.8,
+                      "mondrian_news_winkler": ref, "hybrid_hit": rng.random(n) < 0.9})
+    res = primary_test(P, "hybrid", B=500)
+    assert -21 < res["winkler_change_pct"] < -19 and res["ci95"][1] < 0
+    d = tmp_path / "r"
+    d.mkdir()
+    (d / "summary_h60.json").write_text(json.dumps(S[60]))
+    P.to_parquet(d / "predictions_h60.parquet")
+    txt = report(d, "hybrid")
+    assert "Candidate: hybrid" in txt and (d / "PRIMARY_TEST.json").exists()
