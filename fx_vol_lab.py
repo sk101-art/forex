@@ -42,8 +42,10 @@ def load_pair(path):
     df.index = idx.as_unit("ns")          # pandas 3 defaults to microseconds; all arithmetic below is in ns
     df = df[~df.index.duplicated()].sort_index()
     mid = df["mid_c"] if "mid_c" in df else (df["bid_c"] + df["ask_c"]) / 2
+    hi = ((df["bid_h"] + df["ask_h"]) / 2) if {"bid_h", "ask_h"} <= set(df) else mid
+    lo = ((df["bid_l"] + df["ask_l"]) / 2) if {"bid_l", "ask_l"} <= set(df) else mid
     spr = ((df["ask_c"] - df["bid_c"]) / mid * 1e4) if {"bid_c", "ask_c"} <= set(df) else pd.Series(np.nan, index=df.index)
-    return mid.astype(float), spr.astype(float)
+    return mid.astype(float), spr.astype(float), hi.astype(float), lo.astype(float)
 
 def season_bucket(idx):
     """15-minute bucket of London local time (DST-aware) x weekday."""
@@ -51,10 +53,12 @@ def season_bucket(idx):
     return (loc.hour * 4 + loc.minute // 15).to_numpy(), loc.dayofweek.to_numpy()
 
 class Pair:
-    def __init__(self, name, mid, spr, oos_start, H, events=None):
+    def __init__(self, name, mid, spr, oos_start, H, events=None, hi=None, lo=None):
         self.name, self.H = name, H
         t = mid.index
         self.mid = mid.to_numpy()
+        self.hi = hi.to_numpy() if hi is not None else self.mid
+        self.lo = lo.to_numpy() if lo is not None else self.mid
         lr = np.diff(np.log(mid.to_numpy()), prepend=np.nan) * 1e4          # bps
         gap = np.diff(t.asi8, prepend=t.asi8[0] - 60_000_000_000) / 6e10
         lr[(gap > 5) | ~np.isfinite(lr)] = 0.0                              # no return across gaps
@@ -131,6 +135,16 @@ class Pair:
         y_rv = C["r2"][fut] - C["r2"][e]
         F["rv_fwd"] = y_rv
         F["ret_fwd"] = C["r"][fut] - C["r"][e]
+        path_up = np.array([
+            np.maximum(np.log(np.max(self.hi[a:b]) / self.mid[oi]) * 1e4, 0.0) if b > a else np.nan
+            for oi, a, b in zip(o, e, fut)
+        ])
+        path_dn = np.array([
+            np.maximum(np.log(self.mid[oi] / np.min(self.lo[a:b])) * 1e4, 0.0) if b > a else np.nan
+            for oi, a, b in zip(o, e, fut)
+        ])
+        F["path_up_fwd"] = path_up
+        F["path_dn_fwd"] = path_dn
         F["y"] = np.log(y_rv + EPS)
         F["origin_local_ny_hour"] = t[o].tz_convert("America/New_York").hour
         F["mid"] = self.mid[o]
@@ -207,12 +221,12 @@ def run(pairs, oos_start, H, events=None, out="results"):
     oos_start = pd.Timestamp(oos_start, tz="UTC")
     P = []
     for path in pairs:
-        mid, spr = load_pair(path)
+        mid, spr, hi, lo = load_pair(path)
         name = os.path.basename(path).split("_")[0]
         ev = None
         if events is not None:
             ev = pd.DatetimeIndex(pd.to_datetime(events["time_utc"], utc=True)).as_unit("ns").sort_values()
-        p = Pair(name, mid, spr, oos_start, H, ev); p.build(); P.append(p)
+        p = Pair(name, mid, spr, oos_start, H, ev, hi=hi, lo=lo); p.build(); P.append(p)
     multi = len(P) > 1
     use_news = events is not None
     # cross-pair commonality: average 1h deseasonalised RV of the OTHER pairs at the same origin
@@ -406,9 +420,37 @@ def run(pairs, oos_start, H, events=None, out="results"):
             ok = np.isfinite(r0) & np.isfinite(r1)
             board[f"vs_{b_}"] = dict(share_of_hours_narrower=float(np.mean(r0[ok] < r1[ok])),
                                      median_width_change_pct=float(100 * (np.nanmedian(r0[ok]) / np.nanmedian(r1[ok]) - 1)))
+        # E4: One-sided path conformal intervals (90% and 99%) for stops, sizing, and chart cone
+        sig_dep = np.sqrt(fc[deploy])
+        sc_pup = np.maximum(F["path_up_fwd"].to_numpy(), 0.0) / sig_dep
+        sc_pdn = np.maximum(F["path_dn_fwd"].to_numpy(), 0.0) / sig_dep
+        q90_up = mondrian_aci(sc_pup[cal], buckets[cal], sc_pup[te], buckets[te], alpha=0.10)
+        q90_dn = mondrian_aci(sc_pdn[cal], buckets[cal], sc_pdn[te], buckets[te], alpha=0.10)
+        q99_up = mondrian_aci(sc_pup[cal], buckets[cal], sc_pup[te], buckets[te], alpha=0.01)
+        q99_dn = mondrian_aci(sc_pdn[cal], buckets[cal], sc_pdn[te], buckets[te], alpha=0.01)
+        path90_up = q90_up * sig_dep[te] * to_pips
+        path90_dn = q90_dn * sig_dep[te] * to_pips
+        path99_up = q99_up * sig_dep[te] * to_pips
+        path99_dn = q99_dn * sig_dep[te] * to_pips
+        hit_pup = sc_pup[te] <= q90_up
+        hit_pdn = sc_pdn[te] <= q90_dn
+        board["path_coverage_by_session"] = {
+            b_: dict(
+                up=float(hit_pup[bk == b_].mean()),
+                dn=float(hit_pdn[bk == b_].mean()),
+                avg=float(0.5 * (hit_pup[bk == b_].mean() + hit_pdn[bk == b_].mean())),
+                n=int((bk == b_).sum()),
+            )
+            for b_ in np.unique(bk)
+        }
         exp = pd.DataFrame({"time_utc": F.index[te], "pair": name, "mid": mid_o[te],
                             "expected_move_pips": np.sqrt(fc[deploy][te]) * to_pips,
-                            "range90_pips": ranges["model"], "range90_standard_pips": ranges["standard_seasonal"],
+                            "range90_pips": ranges["model"],
+                            "range90_path_up_pips": path90_up,
+                            "range90_path_dn_pips": path90_dn,
+                            "range99_path_up_pips": path99_up,
+                            "range99_path_dn_pips": path99_dn,
+                            "range90_standard_pips": ranges["standard_seasonal"],
                             "range90_retail_atr_pips": ranges["retail_atr"],
                             "recent_spread_pips": np.exp(F["lspread"].to_numpy()[te]) * to_pips,
                             "actual_move_pips": ret[te] * to_pips, "news_in_window": F["ev"].to_numpy()[te] > 0,

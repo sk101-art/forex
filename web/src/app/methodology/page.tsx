@@ -41,6 +41,9 @@ export default function MethodologyPage() {
             <strong className="text-[var(--text)]">One-sided touch probabilities (E1):</strong> Touch probabilities report the chance of price reaching a <em>single</em> target level (+k or −k, ~26% at 1× expected move), not either side (~51%). Both directions are calibrated separately via causal trailing 365-day per-bucket empirical rates.
           </li>
           <li>
+            <strong className="text-[var(--text)]">End range vs. Path range (E4):</strong> The 90% end range (<code className="font-mono text-xs">range90_pips</code>) describes where price is likely to <em>end</em> at the horizon close. Because intrahour excursions exceed the close, stops, position sizing, and chart cones use separate one-sided <strong>path</strong> conformal intervals (<code className="font-mono text-xs">range90_path_up_pips</code> / <code className="font-mono text-xs">range90_path_dn_pips</code>) calibrated to 90% one-sided path containment per session and news.
+          </li>
+          <li>
             <strong className="text-[var(--text)]">One-sided stop-out evaluation & expected loss (E2–E3):</strong> Stop-out backtests evaluate long stops (triggering on bid low) and short stops (triggering on ask high) separately including spread, and report expected loss from stop-outs per 100 trades (<code className="font-mono text-xs">stopout_rate × loss_per_stop</code>) at equal dollar risk per trade.
           </li>
           <li>In news hours, touch probabilities are hidden when rolling calibration error exceeds 3 percentage points.</li>

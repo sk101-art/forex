@@ -234,3 +234,17 @@ Replaced two-sided `max_exc` with **one-sided** long (`ask_o - min(bid_l) >= sto
 | 15m | **`news`** | 16.7% vs 51.4% (-67.6%) | 11.7% / 11.2% / **11.4%** | **39.6%** | **+72.0%** | **$1,143 vs $3,965** |
 
 - **Updated Output**: `runs/touch_prob_eval_onesided.csv`, `runs/stopout_backtest_onesided.csv`
+
+### E4 (Engine Fix): One-Sided Path Conformal Intervals (`fx_vol_lab.py` → `range90_path_up_pips` / `range90_path_dn_pips` / 99%, 2023–2025 OOS)
+Separated the **end-of-horizon** interval (`range90_pips`, where price *ends* at `t + H`) from **one-sided path** intervals (`range90_path_up_pips`, `range90_path_dn_pips`, `range99_path_up_pips`, `range99_path_dn_pips`) calibrated via Mondrian ACI on `max(high) - mid` and `mid - min(low)` within `(t, t + H]`:
+
+| Bucket | `H=60m` Path Up | `H=60m` Path Dn | `H=60m` Path Avg | `H=15m` Path Up | `H=15m` Path Dn | `H=15m` Path Avg |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `asia` | 90.02% | 89.99% | **90.01%** | 90.01% | 90.00% | **90.00%** |
+| `london` | 90.02% | 90.01% | **90.02%** | 90.00% | 90.01% | **90.00%** |
+| `overlap` | 90.02% | 90.00% | **90.01%** | 90.00% | 89.99% | **90.00%** |
+| `ny_pm` | 90.02% | 90.01% | **90.02%** | 90.00% | 90.00% | **90.00%** |
+| `rollover` | 89.81% | 89.86% | **89.84%** | 90.01% | 89.99% | **90.00%** |
+| `news` | 90.85% | 90.72% | **90.79%** | 90.70% | 90.94% | **90.82%** |
+
+- Every session and `news` hits **89.8%–90.8%** one-sided path containment (target `90% ± 2 pts`). Stop helper, position sizing, and chart cones use the **path** range; the **end** range is used solely for horizon-close expectations.
