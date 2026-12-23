@@ -16,6 +16,7 @@
 - **Green CI = software tests, not market evidence.** CI runs on synthetic bars because the licensed data isn't in the repo. The empirical results are checked by `python -m engine.report_from_summaries --check` (tables vs committed run summaries) and reproduced in full only with the raw data (`python make_all.py`).
 - **What the API outputs mean:** 90% and 99% bands are each calibrated directly (no fixed multiples or caps). `cov99_news_backtest` is a 2024–2025 backtest rate with its `n`, not live coverage. `touch_reliable` is true only when the measured calibration error in the current bucket is 3 pts or less over at least 100 origins. The conditions label (lower / moderate / event-or-high cost) is a fixed rule on spread share and news timing; it is not backtested and not a trade signal.
 - Provenance: [`results/MANIFEST.json`](results/MANIFEST.json). Generated tables: [`results/runs/HEADLINE.md`](results/runs/HEADLINE.md). Old runs: `results/archive/` (do not quote).
+- **Next test is pre-registered:** [`docs/PROTOCOL_V2.md`](docs/PROTOCOL_V2.md) fixes the method, the selection rule and the primary test for two locked holdouts: **2014–2019 (backward, includes the Jan 2015 SNB shock)** and 2026 (forward). Both runners refuse to start without the `freeze-v2` tag, if anything guarded changed, or if the holdout price files were downloaded before the tag.
 
 ## Headline Results (2023–2025, 95% Day-Block Bootstrap CIs)
 

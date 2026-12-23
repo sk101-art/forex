@@ -7,8 +7,6 @@ Rules this script enforces (it refuses to run otherwise):
   3. `events_2026.csv` is committed at the tag (built from official 2026 release calendars BEFORE
      looking at any 2026 price data).
   4. 2026 bars exist: download/{PAIR}_M1_2026.parquet for all six pairs (same Dukascopy schema).
-  5. If events_2026_with_gdp_ppi.csv exists (the same calendar plus US_GDP and US_PPI), a second
-     sensitivity run is made with it into results/holdout_2026/with_gdp_ppi/. Both are published.
   6. It has not been run before. results/holdout_2026/RUN.json is written once; a second run
      needs --rerun-reason, which is recorded in that file next to the first result.
 
@@ -40,7 +38,7 @@ GUARDED = [
     "engine",
     "events.csv",
     "events_2026.csv",
-    "events_2026_with_gdp_ppi.csv",
+    "events_2010_2019.csv",
     "docs/PROTOCOL_V2.md",
     "config",
     "requirements.txt",
@@ -56,7 +54,7 @@ def fail(msg: str) -> None:
     sys.exit(2)
 
 
-def check_freeze() -> str:
+def check_freeze(required=("events_2026.csv", "docs/PROTOCOL_V2.md")) -> str:
     try:
         tag_sha = git("rev-list", "-n", "1", TAG)
     except subprocess.CalledProcessError:
@@ -70,10 +68,19 @@ def check_freeze() -> str:
     dirty = git("status", "--porcelain", "--", *GUARDED)
     if dirty:
         fail(f"uncommitted changes under guarded paths:\n{dirty}")
-    for need in ("events_2026.csv", "docs/PROTOCOL_V2.md"):
+    for need in required:
         if not (ROOT / need).exists():
             fail(f"{need} missing: the protocol and the 2026 calendar must be committed before the tag.")
     return tag_sha
+
+
+def check_downloaded_after_tag(paths: list[Path], tag_sha: str) -> None:
+    """The protocol requires holdout prices to be downloaded after the freeze. Refuse if any file is older
+    than the tag commit time."""
+    tag_time = int(git("show", "-s", "--format=%ct", tag_sha))
+    old = [str(p.relative_to(ROOT)) for p in paths if p.stat().st_mtime < tag_time]
+    if old:
+        fail("these holdout price files predate the freeze tag (downloaded before freezing):\n" + "\n".join(old))
 
 
 def stitch(pair: str) -> Path:
@@ -82,6 +89,7 @@ def stitch(pair: str) -> Path:
     for f in (old, new):
         if not f.exists():
             fail(f"missing {f.relative_to(ROOT)}")
+    check_downloaded_after_tag([new], git("rev-list", "-n", "1", TAG))
     a, b = pd.read_parquet(old), pd.read_parquet(new)
     if list(a.columns) != list(b.columns):
         fail(f"{pair}: 2026 file columns {list(b.columns)} differ from 2020-2025 {list(a.columns)}")
@@ -110,24 +118,12 @@ def main() -> None:
     ev.to_csv(ev_path, index=False)
     paths = [str(stitch(p)) for p in PAIRS]
 
-    variants = [("main", ev_path)]
-    alt = ROOT / "events_2026_with_gdp_ppi.csv"
-    if alt.exists():
-        alt_ev = pd.concat([pd.read_csv(ROOT / "events.csv"), pd.read_csv(alt)])
-        alt_path = OUT / "events_holdout_with_gdp_ppi.csv"
-        alt_ev.to_csv(alt_path, index=False)
-        variants.append(("with_gdp_ppi", alt_path))
-
-    runs = []
-    for name, evp in variants:
-      for h in a.horizons:
-        out = OUT / (f"h{h}" if name == "main" else f"{name}/h{h}")
-        cmd = [sys.executable, str(ROOT / "engine/fx_vol_lab.py"), "--pairs", *paths, "--oos-start", "2026-01-01",
-               "--horizon", str(h), "--events", str(evp), "--out", str(out)]
-        print(">>", " ".join(cmd))
-        if subprocess.run(cmd, cwd=ROOT).returncode != 0:
-            fail(f"fx_vol_lab failed at H={h} ({name})")
-        runs.append({"variant": name, "horizon": h, "out": str(out.relative_to(ROOT))})
+    cmd = [sys.executable, "-m", "engine.benchmark_v2", "--period", "forward", "--horizons", *map(str, a.horizons),
+           "--out", str(OUT)]
+    print(">>", " ".join(cmd))
+    if subprocess.run(cmd, cwd=ROOT).returncode != 0:
+        fail("benchmark_v2 failed on the forward holdout")
+    runs = [{"horizon": h, "out": str(OUT.relative_to(ROOT))} for h in a.horizons]
 
     history["runs"].append({
         "utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
