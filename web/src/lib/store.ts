@@ -1,8 +1,15 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { HorizonMin } from "./types";
+import type { AlertRules } from "./math";
 
 const DEFAULT_WATCHLIST = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCHF", "EURGBP"];
+const DEFAULT_ALERTS: AlertRules = {
+  newsIn15m: true,
+  calmToBusy: true,
+  costTooHigh: false,
+  liveDrift: true,
+};
 
 interface UIState {
   selectedPair: string;
@@ -14,6 +21,7 @@ interface UIState {
   riskPct: number;
   watchlist: string[];
   onboardingDismissed: boolean;
+  alertRules: AlertRules;
   setSelectedPair: (pair: string) => void;
   setHorizon: (h: HorizonMin) => void;
   toggleTheme: () => void;
@@ -23,6 +31,7 @@ interface UIState {
   setRiskPct: (v: number) => void;
   toggleWatchlist: (pair: string) => void;
   dismissOnboarding: () => void;
+  setAlertRule: (key: keyof AlertRules, value: boolean) => void;
 }
 
 export const useUIStore = create<UIState>()(
@@ -37,6 +46,7 @@ export const useUIStore = create<UIState>()(
       riskPct: 1.0,
       watchlist: DEFAULT_WATCHLIST,
       onboardingDismissed: false,
+      alertRules: DEFAULT_ALERTS,
       setSelectedPair: (selectedPair) => set({ selectedPair }),
       setHorizon: (horizon) => set({ horizon }),
       toggleTheme: () =>
@@ -57,6 +67,8 @@ export const useUIStore = create<UIState>()(
           return s;
         }),
       dismissOnboarding: () => set({ onboardingDismissed: true }),
+      setAlertRule: (key, value) =>
+        set((s) => ({ alertRules: { ...s.alertRules, [key]: value } })),
     }),
     { name: "fx-move-ui" }
   )

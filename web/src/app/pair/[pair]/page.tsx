@@ -19,28 +19,8 @@ import {
   InfoTip,
 } from "@/components/ui/primitives";
 import { formatPrice, pipSize } from "@/lib/utils";
-import type { HorizonMin, TouchProb } from "@/lib/types";
-
-function interpolateOneSidedTouchProb(
-  probs: TouchProb[],
-  kTarget: number,
-  side: "up" | "dn"
-): number {
-  if (!probs.length) return 0;
-  const sorted = [...probs].sort((a, b) => a.k - b.k);
-  const val = (t: TouchProb) => (side === "up" ? t.p_up : t.p_dn);
-  if (kTarget <= sorted[0].k) return val(sorted[0]);
-  if (kTarget >= sorted[sorted.length - 1].k) return val(sorted[sorted.length - 1]);
-  for (let i = 0; i < sorted.length - 1; i++) {
-    const a = sorted[i];
-    const b = sorted[i + 1];
-    if (kTarget >= a.k && kTarget <= b.k) {
-      const t = (kTarget - a.k) / (b.k - a.k);
-      return val(a) + t * (val(b) - val(a));
-    }
-  }
-  return 0;
-}
+import { computePositionSize, computeSafeStop, evaluateLevelTouch } from "@/lib/math";
+import type { HorizonMin } from "@/lib/types";
 
 export default function PairPage({
   params,
@@ -99,31 +79,30 @@ export default function PairPage({
   // W4: Side-aware one-sided path range for safe stop & sizing
   const pathUpPips = pf?.range90_path_up_pips ?? pf?.range90_pips ?? 10;
   const pathDnPips = pf?.range90_path_dn_pips ?? pf?.range90_pips ?? 10;
-  const stopPips = tradeSide === "long" ? pathDnPips : pathUpPips;
-  const stopPrice = pf
-    ? tradeSide === "long"
-      ? pf.mid - stopPips * pip
-      : pf.mid + stopPips * pip
-    : 0;
+  const { stopPips, stopPrice } = computeSafeStop(
+    pf?.mid ?? 0,
+    pair,
+    pathUpPips,
+    pathDnPips,
+    tradeSide
+  );
 
   // W5: Exact USD pip value from API
   const pipValuePerLot = pf?.pip_value_usd_per_lot ?? 10;
-  const riskDollars = (balance * riskPct) / 100;
-  const lots = stopPips > 0 ? riskDollars / (stopPips * pipValuePerLot) : 0;
+  const { riskDollars, lots } = computePositionSize(balance, riskPct, stopPips, pipValuePerLot);
 
   // W6: Meaningful size % of normal
   const sizePct = pf?.size_pct_of_normal ?? 100;
 
   // W3: One-sided touch probability
   const customLevel = levelInput ? Number(levelInput) : null;
-  const isValidLevel = pf != null && customLevel != null && Number.isFinite(customLevel) && customLevel > 0;
-  const touchSide: "up" | "dn" = isValidLevel && customLevel >= pf.mid ? "up" : "dn";
-  const distPips = isValidLevel ? Math.abs(customLevel - pf.mid) / pip : null;
-  const kTarget = pf && distPips != null ? distPips / Math.max(pf.expected_move_pips, 0.1) : null;
-  const touchProb =
-    pf && kTarget != null && pf.touch_reliable
-      ? interpolateOneSidedTouchProb(pf.touch_probs, kTarget, touchSide)
-      : null;
+  const levelEval = pf
+    ? evaluateLevelTouch(pf, customLevel)
+    : { valid: false, side: "up" as const, distPips: null, prob: null };
+  const isValidLevel = levelEval.valid;
+  const touchSide = levelEval.side;
+  const distPips = levelEval.distPips;
+  const touchProb = levelEval.prob;
 
   const stayLow = pf ? pf.mid - pathDnPips * pip : 0;
   const stayHigh = pf ? pf.mid + pathUpPips * pip : 0;

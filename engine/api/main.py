@@ -4,6 +4,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+from engine.api.forecaster import run_live_step
 from engine.api.schemas import BarItem, ForecastResponse, TrackRecordResponse
 from engine.api.service import (
     LiveHistoryStore,
@@ -33,9 +34,34 @@ def health():
 
 
 @app.get("/v1/forecast/latest", response_model=ForecastResponse)
-def get_forecast_latest(horizon: int = Query(60, pattern="^(5|15|60)$") if False else Query(60)):
+def get_forecast_latest(horizon: int = Query(60)):
     if horizon not in (5, 15, 60):
         raise HTTPException(status_code=400, detail="horizon must be 5, 15, or 60")
+    mode = os.environ.get("FX_FEED_MODE", "replay")
+    if mode == "live":
+        bars_dir = os.environ.get("FX_LIVE_BARS_DIR", "download")
+        bars_by_pair = {}
+        latest_ts = None
+        for p in PAIRS:
+            pq = os.path.join(bars_dir, f"{p}_M1_2020_2025.parquet")
+            if os.path.exists(pq):
+                df = pd.read_parquet(pq).tail(3000)
+                bars_by_pair[p] = df
+                ts = pd.Timestamp(df.index[-1])
+                ts = ts.tz_localize("UTC") if ts.tz is None else ts.tz_convert("UTC")
+                if latest_ts is None or ts > latest_ts:
+                    latest_ts = ts
+        if bars_by_pair:
+            ev_df = pd.read_csv(EVENTS_PATH) if os.path.exists(EVENTS_PATH) else None
+            store = LiveHistoryStore(LIVE_HISTORY_PATH)
+            pairs_out = run_live_step(bars_by_pair, horizon, store, events_df=ev_df)
+            return {
+                "generated_at": latest_ts.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "model_version": "live-online-blend",
+                "data_status": compute_data_status(latest_ts.to_pydatetime(), is_replay=False),
+                "pairs": pairs_out,
+            }
+
     path = os.path.join(MOCK_DIR, f"forecast_latest_h{horizon}.json")
     if not os.path.exists(path):
         raise HTTPException(status_code=404, detail=f"Forecast snapshot not found for horizon {horizon}")

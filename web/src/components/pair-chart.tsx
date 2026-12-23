@@ -349,10 +349,14 @@ export function PairChart({
               )}
             </>
           ) : (
-            <span>Hover chart for OHLC &amp; band distance · 90% stay-within band (illustrative √t shape)</span>
+            <span>Hover chart for OHLC &amp; band distance</span>
           )}
         </div>
-        {news?.event && (
+        <div className="flex items-center gap-2">
+          <span className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--elev-2)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-muted)]">
+            Cone: illustrative √t shape
+          </span>
+          {news?.event && (
           <span
             className={`rounded-[var(--radius-sm)] border px-2 py-0.5 text-[11px] font-medium ${
               news.in_window
@@ -363,6 +367,7 @@ export function PairChart({
             {news.currency} {news.event} {news.minutes_to != null ? `(in ${news.minutes_to}m)` : ""}
           </span>
         )}
+        </div>
       </div>
 
       <div

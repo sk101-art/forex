@@ -88,3 +88,34 @@ def test_u6_verdict_rules():
     assert compute_verdict("Normal", 0.30, False)[0] == "Wait"
     assert compute_verdict("Calm", 0.10, False)[0] == "OK"
     assert compute_verdict("Busy", 0.05, False)[0] == "Good"
+
+
+def test_l1_l3_l4_live_replay_day(tmp_path):
+    """L1/L3/L4: Replay a real day of 1m bars, execute scheduler jobs, write & settle live/history.parquet."""
+    import os
+    from engine.api.scheduler import execute_due_jobs
+
+    pq = "download/EURUSD_M1_2020_2025.parquet"
+    if not os.path.exists(pq):
+        return
+    m1 = pd.read_parquet(pq).tail(3000)
+    idx = pd.DatetimeIndex(m1.index)
+    idx = idx.tz_localize("UTC") if idx.tz is None else idx.tz_convert("UTC")
+    m1.index = idx
+
+    store = LiveHistoryStore(str(tmp_path / "history.parquet"))
+    # Step 1: run at bar -120 on an exact 15m boundary (forecasts written, pending settlement)
+    t_early = idx[-120].to_pydatetime().replace(minute=0, second=12)
+    res1 = execute_due_jobs(t_early, {"EURUSD": m1.iloc[:-120]}, store)
+    assert len(res1) >= 1
+    df1 = store.load()
+    assert len(df1) >= 1
+    assert df1["actual_move_pips"].isna().all()
+
+    # Step 2: run at latest bar (120m later -> previous 60m & 15m forecasts settle!)
+    t_late = idx[-1].to_pydatetime().replace(minute=0, second=12)
+    execute_due_jobs(t_late, {"EURUSD": m1}, store)
+    df2 = store.load()
+    assert df2["actual_move_pips"].notna().any()
+    assert df2["actual_up_pips"].notna().any()
+    assert df2["actual_dn_pips"].notna().any()

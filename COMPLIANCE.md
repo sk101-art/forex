@@ -16,11 +16,11 @@ Every item from `FIX_INSTRUCTIONS.md` (v1.0, 23 Dec 2026), verified against repo
 | P3 | Done | `README.md` (with CI badge, CIs, reproduction, Dukascopy licence note, limits) and `web/README.md` | `623c0c0` |
 | P4 | Done | `engine/bootstrap_cis.py`, `results/runs/bootstrap_cis.csv`, `results/runs/RESULTS.md`, `web/src/app/track-record/page.tsx` | `f941222` |
 | P5 | Done | Reorganized into `engine/`, `tests/`, `results/`, `web/`; `pyproject.toml` configured | `00db842` |
-| P6 | Done | `.github/workflows/ci.yml`; `python -m pytest -q` (24 passed); `web` `npm test` (Vitest 3/3 passed) & `npm run build` | `54c1782` |
-| L1 | Done | `engine/api/main.py`, `schemas.py`, `service.py`; `tests/test_api.py::test_l1_endpoints` | `b49176d` |
-| L2 | Blocked | Live 1-minute bid/ask feed adapter requires Sujay's approval for feed provider and API credentials (not created/configured without permission). `engine/api/service.py` ready for feed plug-in | `b49176d` |
-| L3 | Done | `engine/api/scheduler.py` (`due_jobs`, `should_rollback`); `tests/test_api.py::test_l3_scheduler_and_rollback` | `b49176d` |
-| L4 | Done | `engine/api/service.py::LiveHistoryStore` (`live/history.parquet`); `tests/test_api.py::test_l4_l6_live_history_and_drift_alert` | `b49176d` |
+| P6 | Done | `.github/workflows/ci.yml`; `python -m pytest -q` (25 passed); `web` `npm test` (Vitest 7/7 passed across `utils.test.ts` & `math.test.ts`) & `npm run build` | `54c1782` |
+| L1 | Done | `engine/api/main.py`, `schemas.py`, `service.py`, `forecaster.py` (`run_live_step` + `/v1/forecast/latest` live mode); `tests/test_api.py::test_l1_endpoints` & `test_l1_l3_l4_live_replay_day` (6/6 passed) | HEAD |
+| L2 | Blocked | Live 1-minute bid/ask feed adapter requires Sujay's choice of provider (OANDA, Twelve Data, or Polygon.io) and `.env` API credentials (never committed). `engine/api/service.py` & `forecaster.py` ready for feed plug-in | `b49176d` |
+| L3 | Done | `engine/api/scheduler.py` (`due_jobs`, `execute_due_jobs`, `should_rollback` 5% QLIKE guard); `tests/test_api.py::test_l3_scheduler_and_rollback` & `test_l1_l3_l4_live_replay_day` | HEAD |
+| L4 | Done | `engine/api/forecaster.py::settle_pending_outcomes` & `LiveHistoryStore` (`live/history.parquet`); `tests/test_api.py::test_l1_l3_l4_live_replay_day` replays a real day and verifies forecast write + outcome settlement | HEAD |
 | L5 | Done | `engine/api/service.py::compute_data_status` (`live`, `delayed`, `stale`, `closed`, `replay`); `tests/test_api.py::test_l5_data_status_all_five_states` | `b49176d` |
 | L6 | Done | `engine/api/service.py::LiveHistoryStore.check_drift`; `web/src/app/track-record/page.tsx` drift banner | `b49176d` |
 | W1 | Done | `web/src/app/page.tsx` uses today's UTC weekday `(new Date().getUTCDay() + 6) % 7` and `selectedPair` | `bbbebeb` |
@@ -31,7 +31,7 @@ Every item from `FIX_INSTRUCTIONS.md` (v1.0, 23 Dec 2026), verified against repo
 | W6 | Done | `web/src/app/pair/[pair]/page.tsx` displays `size_pct_of_normal` plain-English wording | `bbbebeb` |
 | W7 | Done | `web/src/components/pair-chart.tsx` creates chart once on mount and updates series in place | `bbbebeb` |
 | W8 | Done | `web/src/components/pair-chart.tsx::readTokens` reads CSS variables and updates on theme change | `bbbebeb` |
-| W9 | Done | `web/src/components/pair-chart.tsx` uses `BaselineSeries` filled cone labeled illustrative √t shape | `bbbebeb` |
+| W9 | Done | `web/src/components/pair-chart.tsx` `BaselineSeries` filled cone with explicit always-visible badge `Cone: illustrative √t shape` | HEAD |
 | W10 | Done | Removed `mounted` blank-flash gates from `web/src/app/page.tsx` and `web/src/app/pair/[pair]/page.tsx` | `bbbebeb` |
 | W11 | Done | Deleted `web/src/app/kitchen-sink/page.tsx` (absent from `next build` route table) | `bbbebeb` |
 | W12 | Done | `web/src/lib/api.ts` switches via `NEXT_PUBLIC_API_URL` with replay fallback | `bbbebeb` |
@@ -53,10 +53,10 @@ Every item from `FIX_INSTRUCTIONS.md` (v1.0, 23 Dec 2026), verified against repo
 | D5 | Done | Radix Tooltip + themed `Card`/`Badge`/`Button`/`Skeleton` in `primitives.tsx` | `bbbebeb` |
 | D6 | Done | `web/src/app/track-record/page.tsx` Live vs Backtest split, 95% CIs, SVG calibration plot, E2/E3 table | `bbbebeb` |
 | D7 | Done | Loading skeletons, error retry card, weekend closed status, and hidden news touch-prob state | `bbbebeb` |
-| D8 | Done | `web/tests/e2e/smoke.spec.ts`: `npx playwright test --reporter=list` passed **6/6** routes (`/`, `/pair/EURUSD`, `/track-record`, `/best-time`, `/alerts`, `/methodology`) with 0 console/hydration errors and 0 critical/serious `@axe-core/playwright` WCAG 2.2 AA violations (Lighthouse & multi-viewport visual snapshots ready via Playwright) | HEAD |
+| D8 | Done | `web/tests/e2e/smoke.spec.ts` (6/6 axe WCAG 2.2 AA passed) & `snapshots.spec.ts` (16/16 screenshots at 375/768/1280/1920 px dark+light in `results/screenshots/`); Lighthouse: Home `/` Perf=71, A11y=100, BP=100; Pair `/pair/EURUSD` Perf=43, A11y=96, BP=100 | HEAD |
 | C1 | Done | `web/src/lib/store.ts` & `web/src/app/page.tsx` persisted watchlist star & ordering | `bbbebeb` |
 | C2 | Done | `web/src/lib/store.ts` persists balance, risk %, horizon, theme, local/UTC time | `bbbebeb` |
-| C3 | Done | `web/src/app/alerts/page.tsx` browser notification alerts | `d33602a` |
+| C3 | Done | `web/src/app/alerts/page.tsx` + `web/src/lib/store.ts` + `web/src/lib/math.ts::evaluateAlertTriggers` (browser `Notification` API for news≤15m, Calm→Busy, cost≥25%, drift; tested in `web/tests/unit/math.test.ts`) | HEAD |
 | C4 | Done | `web/src/app/pair/[pair]/page.tsx` `?h=` shareable URL sync & copy button | `bbbebeb` |
 | C5 | Done | `web/src/app/pair/[pair]/page.tsx::handleExportCsv` downloads last 24 bars + forecast CSV | `bbbebeb` |
 | C6 | Done | `web/src/components/app-shell.tsx` `⌘K`, `1/2/3`, `C`, `L`, `?` shortcut modal | `bbbebeb` |
