@@ -451,7 +451,7 @@ def run(pairs, oos_start, H, events=None, out="results"):
                             "range99_path_up_pips": path99_up,
                             "range99_path_dn_pips": path99_dn,
                             "range90_standard_pips": ranges["standard_seasonal"],
-                            "range90_retail_atr_pips": ranges["retail_atr"],
+                            "ewma_fixed_range_pips": ranges["retail_atr"],
                             "recent_spread_pips": np.exp(F["lspread"].to_numpy()[te]) * to_pips,
                             "actual_move_pips": ret[te] * to_pips, "news_in_window": F["ev"].to_numpy()[te] > 0,
                             "session": buckets[te]})
