@@ -79,10 +79,10 @@ def build_forecasts():
             mid_val = float(row["mid"])
             exp_m = float(row["expected_move_pips"])
             r90 = float(row["range90_pips"])
-            p90_up = float(row["range90_path_up_pips"]) if "range90_path_up_pips" in row and pd.notna(row["range90_path_up_pips"]) else round(r90 * 1.15, 2)
-            p90_dn = float(row["range90_path_dn_pips"]) if "range90_path_dn_pips" in row and pd.notna(row["range90_path_dn_pips"]) else round(r90 * 1.15, 2)
-            p99_up = float(row["range99_path_up_pips"]) if "range99_path_up_pips" in row and pd.notna(row["range99_path_up_pips"]) else round(p90_up * 1.75, 2)
-            p99_dn = float(row["range99_path_dn_pips"]) if "range99_path_dn_pips" in row and pd.notna(row["range99_path_dn_pips"]) else round(p90_dn * 1.75, 2)
+            p90_up = float(row["range90_path_up_pips"]) if "range90_path_up_pips" in row and pd.notna(row["range90_path_up_pips"]) and np.isfinite(row["range90_path_up_pips"]) else round(r90 * 1.15, 2)
+            p90_dn = float(row["range90_path_dn_pips"]) if "range90_path_dn_pips" in row and pd.notna(row["range90_path_dn_pips"]) and np.isfinite(row["range90_path_dn_pips"]) else round(r90 * 1.15, 2)
+            p99_up = float(row["range99_path_up_pips"]) if "range99_path_up_pips" in row and pd.notna(row["range99_path_up_pips"]) and np.isfinite(row["range99_path_up_pips"]) else round(p90_up * 1.75, 2)
+            p99_dn = float(row["range99_path_dn_pips"]) if "range99_path_dn_pips" in row and pd.notna(row["range99_path_dn_pips"]) and np.isfinite(row["range99_path_dn_pips"]) else round(p90_dn * 1.75, 2)
             spr = float(row["recent_spread_pips"])
             in_news = bool(row["news_in_window"])
             r99 = round(r90 * 1.85, 2)
@@ -172,7 +172,7 @@ def build_forecasts():
             "pairs": pairs_payload,
         }
         with open(os.path.join(OUT_DIR, f"forecast_latest_h{H}.json"), "w") as f:
-            json.dump(payload, f, indent=2)
+            json.dump(payload, f, indent=2, allow_nan=False)
     print("Built forecast_latest_h60/h15/h5.json")
 
 

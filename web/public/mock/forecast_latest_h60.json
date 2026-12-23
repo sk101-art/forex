@@ -93,7 +93,7 @@
       "range90_path_up_pips": 4.87,
       "range90_path_dn_pips": 5.14,
       "range99_path_up_pips": 10.62,
-      "range99_path_dn_pips": Infinity,
+      "range99_path_dn_pips": 8.99,
       "range99_pips": 6.95,
       "atr_range_pips": 7.16,
       "pip_value_usd_per_lot": 13.4737,
