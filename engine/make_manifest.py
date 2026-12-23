@@ -93,7 +93,7 @@ def main() -> None:
             "train_and_tune": "2020-01-01 .. 2022-12-31 (models fit causally; online-blend weights and ACI update forward in time)",
             "test": "2023-01-01 .. 2025-12-31",
             "test_status": "used during method development, so in-sample for design choices",
-            "untouched_holdout": "2026-01-01 .. 2026-12-31, run once by engine/holdout_2026.py after tag freeze-v1",
+            "untouched_holdout": "2026-01-01 .. 2026-12-31, run once by engine/holdout_2026.py after tag freeze-v2",
             "horizons_min": [5, 15, 60],
             "interval_target": 0.90,
             "command": "python engine/fx_vol_lab.py --pairs download/*_M1_2020_2025.parquet --oos-start 2023-01-01 "

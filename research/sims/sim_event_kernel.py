@@ -1,3 +1,5 @@
+"""WITHDRAWN (23 Dec 2026): event-ordering bug (minutes randomised after sorting; ~1.25% of events out of order).
+Use sim_event_kernel_v2.py. Kept only for the record."""
 """Simulation: does an ex-ante event-time variance kernel beat bucketed ACI, global ACI, SPCI-lite and conformal PID?
 
 World: 1-minute FX-like returns with intraday seasonality, slow volatility clustering, and scheduled

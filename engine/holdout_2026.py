@@ -1,7 +1,7 @@
 """Untouched 2026 holdout: run the frozen model once on data nobody tuned on.
 
 Rules this script enforces (it refuses to run otherwise):
-  1. The checked-out commit is the tag `freeze-v1` or a descendant whose engine/ code is identical
+  1. The checked-out commit is the tag `freeze-v2` or a descendant whose engine/ code is identical
      to the tag (so later fixes to the website or docs don't block the run, but model changes do).
   2. The working tree is clean (no uncommitted changes anywhere under engine/ or events*.csv).
   3. `events_2026.csv` is committed at the tag (built from official 2026 release calendars BEFORE
@@ -32,9 +32,19 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 PAIRS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCHF", "EURGBP"]
-TAG = "freeze-v1"
+TAG = "freeze-v2"
 OUT = ROOT / "results/holdout_2026"
-GUARDED = ["engine", "events.csv", "events_2026.csv", "events_2026_with_gdp_ppi.csv"]
+# Everything that can change a holdout number: model and scoring code, calendars, tier definitions,
+# cleaning rules, the method-selection rule and the report generator. Any diff from the tag refuses the run.
+GUARDED = [
+    "engine",
+    "events.csv",
+    "events_2026.csv",
+    "events_2026_with_gdp_ppi.csv",
+    "docs/PROTOCOL_V2.md",
+    "config",
+    "requirements.txt",
+]
 
 
 def git(*args: str) -> str:
@@ -60,8 +70,9 @@ def check_freeze() -> str:
     dirty = git("status", "--porcelain", "--", *GUARDED)
     if dirty:
         fail(f"uncommitted changes under guarded paths:\n{dirty}")
-    if not (ROOT / "events_2026.csv").exists():
-        fail("events_2026.csv missing.")
+    for need in ("events_2026.csv", "docs/PROTOCOL_V2.md"):
+        if not (ROOT / need).exists():
+            fail(f"{need} missing: the protocol and the 2026 calendar must be committed before the tag.")
     return tag_sha
 
 
