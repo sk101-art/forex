@@ -109,8 +109,33 @@ USD       FOMC      48
 
 ---
 
-## 5. Output Artifacts
+## 5. Engine Corrections (E1–E4) & 95% Day-Block Bootstrap CIs (P4)
 
-- `real6_h60_ev/forecasts_last90d.csv`
-- `real6_h60_ev/summary.json`
-- `real6_h15_ev/summary.json`
+| Metric | Horizon | Estimate | 95% Bootstrap CI | Sample (`n`) |
+| :--- | :---: | ---: | :---: | ---: |
+| News-hour end-range hit rate (`Online blend`) | 60m | **90.77%** | [88.68%, 92.81%] | 2,296 |
+| News-hour end-range hit rate (`EWMA × fixed`) | 60m | **68.82%** | [65.84%, 72.00%] | 2,296 |
+| News-hour end-range hit rate (`Online blend`) | 15m | **90.73%** | [89.19%, 92.41%] | 3,323 |
+| News-hour end-range hit rate (`EWMA × fixed`) | 15m | **71.53%** | [69.47%, 73.77%] | 3,323 |
+| One-sided stop-out reduction (`all` hours, E2) | 60m | **+0.81%** | [-3.51%, +4.75%] | 73,254 |
+| One-sided stop-out reduction (`news` hours, E2) | 60m | **+77.27%** | [73.28%, 80.44%] | 1,510 |
+| One-sided stop-out reduction (`all` hours, E2) | 15m | **+2.31%** | [-0.16%, +4.67%] | 292,065 |
+| One-sided stop-out reduction (`news` hours, E2) | 15m | **+72.01%** | [66.21%, 75.99%] | 2,183 |
+| One-sided touch abs error (`non_news`, E1) | 60m | **0.55 pts** | [0.48, 0.63 pts] | 120 |
+| One-sided touch abs error (`news`, E1) | 60m | **1.85 pts** | [1.46, 2.23 pts] | 24 |
+| One-sided touch abs error (`non_news`, E1) | 15m | **0.36 pts** | [0.31, 0.41 pts] | 120 |
+| One-sided touch abs error (`news`, E1) | 15m | **1.98 pts** | [1.65, 2.32 pts] | 24 |
+
+- **E4 One-sided path containment (`range90_path_up_pips` / `range90_path_dn_pips`)**: **89.84%–90.79%** (`H=60m`) and **90.00%–90.82%** (`H=15m`) across all sessions and `news`.
+- **E3 Expected loss from stop-outs per 100 trades ($100 risk/trade)**: `news` **$835 vs $3,636** (`H=60m`) and **$1,143 vs $3,965** (`H=15m`); `all` **$1,677 vs $1,679** (`H=60m`) and **$1,977 vs $2,011** (`H=15m`).
+
+---
+
+## 6. Output Artifacts
+
+- `results/real6_h60_ev/forecasts_last90d.csv`
+- `results/real6_h60_ev/summary.json`
+- `results/real6_h15_ev/summary.json`
+- `results/runs/touch_prob_eval_onesided.csv`
+- `results/runs/stopout_backtest_onesided.csv`
+- `results/runs/bootstrap_cis.csv`
