@@ -1,0 +1,664 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FX Move Forecast API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/forecast/latest": {
+      "get": {
+        "summary": "Get Forecast Latest",
+        "operationId": "get_forecast_latest_v1_forecast_latest_get",
+        "parameters": [
+          {
+            "name": "horizon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 60,
+              "title": "Horizon"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bars/{pair}": {
+      "get": {
+        "summary": "Get Bars",
+        "operationId": "get_bars_v1_bars__pair__get",
+        "parameters": [
+          {
+            "name": "pair",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pair"
+            }
+          },
+          {
+            "name": "tf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "5m",
+              "title": "Tf"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2000,
+              "minimum": 1,
+              "default": 500,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BarItem"
+                  },
+                  "title": "Response Get Bars V1 Bars  Pair  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/track-record": {
+      "get": {
+        "summary": "Get Track Record",
+        "operationId": "get_track_record_v1_track_record_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackRecordResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stats": {
+      "get": {
+        "summary": "Get Stats",
+        "operationId": "get_stats_v1_stats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/upcoming": {
+      "get": {
+        "summary": "Get Upcoming Events",
+        "operationId": "get_upcoming_events_v1_events_upcoming_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 5,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BarItem": {
+        "properties": {
+          "t": {
+            "type": "integer",
+            "title": "T"
+          },
+          "o": {
+            "type": "number",
+            "title": "O"
+          },
+          "h": {
+            "type": "number",
+            "title": "H"
+          },
+          "l": {
+            "type": "number",
+            "title": "L"
+          },
+          "c": {
+            "type": "number",
+            "title": "C"
+          }
+        },
+        "type": "object",
+        "required": [
+          "t",
+          "o",
+          "h",
+          "l",
+          "c"
+        ],
+        "title": "BarItem"
+      },
+      "DriftAlert": {
+        "properties": {
+          "bucket": {
+            "type": "string",
+            "title": "Bucket"
+          },
+          "hit_rate": {
+            "type": "number",
+            "title": "Hit Rate"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bucket",
+          "hit_rate",
+          "n",
+          "message"
+        ],
+        "title": "DriftAlert"
+      },
+      "ForecastResponse": {
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "data_status": {
+            "type": "string",
+            "enum": [
+              "live",
+              "delayed",
+              "stale",
+              "closed",
+              "replay"
+            ],
+            "title": "Data Status"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/PairForecast"
+            },
+            "type": "array",
+            "title": "Pairs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "generated_at",
+          "model_version",
+          "data_status",
+          "pairs"
+        ],
+        "title": "ForecastResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "NewsInfo": {
+        "properties": {
+          "in_window": {
+            "type": "boolean",
+            "title": "In Window"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "time_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Utc"
+          },
+          "minutes_to": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes To"
+          }
+        },
+        "type": "object",
+        "required": [
+          "in_window"
+        ],
+        "title": "NewsInfo"
+      },
+      "PairForecast": {
+        "properties": {
+          "pair": {
+            "type": "string",
+            "title": "Pair"
+          },
+          "mid": {
+            "type": "number",
+            "title": "Mid"
+          },
+          "horizon_min": {
+            "type": "integer",
+            "title": "Horizon Min"
+          },
+          "expected_move_pips": {
+            "type": "number",
+            "title": "Expected Move Pips"
+          },
+          "range90_pips": {
+            "type": "number",
+            "title": "Range90 Pips"
+          },
+          "range90_path_up_pips": {
+            "type": "number",
+            "title": "Range90 Path Up Pips"
+          },
+          "range90_path_dn_pips": {
+            "type": "number",
+            "title": "Range90 Path Dn Pips"
+          },
+          "range99_path_up_pips": {
+            "type": "number",
+            "title": "Range99 Path Up Pips"
+          },
+          "range99_path_dn_pips": {
+            "type": "number",
+            "title": "Range99 Path Dn Pips"
+          },
+          "range99_pips": {
+            "type": "number",
+            "title": "Range99 Pips"
+          },
+          "atr_range_pips": {
+            "type": "number",
+            "title": "Atr Range Pips"
+          },
+          "pip_value_usd_per_lot": {
+            "type": "number",
+            "title": "Pip Value Usd Per Lot"
+          },
+          "size_pct_of_normal": {
+            "type": "number",
+            "title": "Size Pct Of Normal"
+          },
+          "activity": {
+            "type": "string",
+            "enum": [
+              "Calm",
+              "Normal",
+              "Busy"
+            ],
+            "title": "Activity"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "Good",
+              "OK",
+              "Wait"
+            ],
+            "title": "Verdict"
+          },
+          "verdict_reason": {
+            "type": "string",
+            "title": "Verdict Reason"
+          },
+          "session": {
+            "type": "string",
+            "title": "Session"
+          },
+          "spread_pips": {
+            "type": "number",
+            "title": "Spread Pips"
+          },
+          "cost_share": {
+            "type": "number",
+            "title": "Cost Share"
+          },
+          "news": {
+            "$ref": "#/components/schemas/NewsInfo"
+          },
+          "touch_probs": {
+            "items": {
+              "$ref": "#/components/schemas/TouchProbItem"
+            },
+            "type": "array",
+            "title": "Touch Probs"
+          },
+          "touch_reliable": {
+            "type": "boolean",
+            "title": "Touch Reliable"
+          },
+          "band_5m_ok": {
+            "type": "boolean",
+            "title": "Band 5M Ok"
+          },
+          "sparkline_24": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Sparkline 24"
+          },
+          "cov99_news": {
+            "type": "number",
+            "title": "Cov99 News"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pair",
+          "mid",
+          "horizon_min",
+          "expected_move_pips",
+          "range90_pips",
+          "range90_path_up_pips",
+          "range90_path_dn_pips",
+          "range99_path_up_pips",
+          "range99_path_dn_pips",
+          "range99_pips",
+          "atr_range_pips",
+          "pip_value_usd_per_lot",
+          "size_pct_of_normal",
+          "activity",
+          "verdict",
+          "verdict_reason",
+          "session",
+          "spread_pips",
+          "cost_share",
+          "news",
+          "touch_probs",
+          "touch_reliable",
+          "band_5m_ok",
+          "sparkline_24",
+          "cov99_news"
+        ],
+        "title": "PairForecast"
+      },
+      "TouchProbItem": {
+        "properties": {
+          "k": {
+            "type": "number",
+            "title": "K"
+          },
+          "p_up": {
+            "type": "number",
+            "title": "P Up"
+          },
+          "p_dn": {
+            "type": "number",
+            "title": "P Dn"
+          },
+          "p_either": {
+            "type": "number",
+            "title": "P Either"
+          }
+        },
+        "type": "object",
+        "required": [
+          "k",
+          "p_up",
+          "p_dn",
+          "p_either"
+        ],
+        "title": "TouchProbItem"
+      },
+      "TrackRecordResponse": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "live_since": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Live Since"
+          },
+          "live_rows": {
+            "type": "integer",
+            "title": "Live Rows",
+            "default": 0
+          },
+          "drift_alerts": {
+            "items": {
+              "$ref": "#/components/schemas/DriftAlert"
+            },
+            "type": "array",
+            "title": "Drift Alerts",
+            "default": []
+          },
+          "by_pair": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "By Pair"
+          },
+          "by_session": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "By Session"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "by_pair",
+          "by_session"
+        ],
+        "title": "TrackRecordResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

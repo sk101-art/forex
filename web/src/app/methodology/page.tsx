@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card } from "@/components/ui/primitives";
 
 export default function MethodologyPage() {
@@ -38,18 +39,30 @@ export default function MethodologyPage() {
           <li>Unscheduled geopolitical shocks or flash crashes outside the 567 scheduled releases can exceed even the 99% band.</li>
           <li>During 5-minute horizons on wider-spread pairs (EURGBP, AUDUSD, USDCHF), the 90% range can be smaller than 3× the trailing spread; the UI flags this automatically.</li>
           <li>
-            <strong className="text-[var(--text)]">One-sided touch probabilities (E1):</strong> Touch probabilities report the chance of price reaching a <em>single</em> target level (+k or −k, ~26% at 1× expected move), not either side (~51%). Both directions are calibrated separately via causal trailing 365-day per-bucket empirical rates.
+            <strong className="text-[var(--text)]">One-sided touch probabilities (E1, updated 23 Dec 2026):</strong> Touch probabilities report the chance of price reaching a <em>single</em> target level (+k or −k, ~26% at 1× expected move), not either side (~51%). Both directions are calibrated separately via causal trailing 365-day per-bucket empirical rates.{" "}
+            <Link href="/track-record#calibration" className="text-[var(--accent)] hover:underline">
+              See calibration plot &amp; bucket errors →
+            </Link>
           </li>
           <li>
-            <strong className="text-[var(--text)]">End range vs. Path range (E4):</strong> The 90% end range (<code className="font-mono text-xs">range90_pips</code>) describes where price is likely to <em>end</em> at the horizon close. Because intrahour excursions exceed the close, stops, position sizing, and chart cones use separate one-sided <strong>path</strong> conformal intervals (<code className="font-mono text-xs">range90_path_up_pips</code> / <code className="font-mono text-xs">range90_path_dn_pips</code>) calibrated to 90% one-sided path containment per session and news.
+            <strong className="text-[var(--text)]">End range vs. Path range (E4, updated 23 Dec 2026):</strong> The 90% end range (<code className="font-mono text-xs">range90_pips</code>) describes where price is likely to <em>end</em> at the horizon close. Because intrahour excursions exceed the close, stops, position sizing, and chart cones use separate one-sided <strong>path</strong> conformal intervals (<code className="font-mono text-xs">range90_path_up_pips</code> / <code className="font-mono text-xs">range90_path_dn_pips</code>) calibrated to 90% one-sided path containment per session and news.
           </li>
           <li>
-            <strong className="text-[var(--text)]">One-sided stop-out evaluation & expected loss (E2–E3):</strong> Stop-out backtests evaluate long stops (triggering on bid low) and short stops (triggering on ask high) separately including spread, and report expected loss from stop-outs per 100 trades (<code className="font-mono text-xs">stopout_rate × loss_per_stop</code>) at equal dollar risk per trade.
+            <strong className="text-[var(--text)]">One-sided stop-out evaluation &amp; expected loss (E2–E3, updated 23 Dec 2026):</strong> Stop-out backtests evaluate long stops (triggering on bid low) and short stops (triggering on ask high) separately including spread, and report expected loss from stop-outs per 100 trades (<code className="font-mono text-xs">stopout_rate × loss_per_stop</code>) at equal dollar risk per trade.{" "}
+            <Link href="/track-record#stopouts" className="text-[var(--accent)] hover:underline">
+              See one-sided stop-out results →
+            </Link>
           </li>
           <li>
             <strong className="text-[var(--text)]">Exact pip values & constant-risk sizing (E7):</strong> USD pip value per standard lot is computed from live prices (<code className="font-mono text-xs">10</code> for USD-quoted pairs, <code className="font-mono text-xs">1000/mid</code> for USDJPY, <code className="font-mono text-xs">10/mid</code> for USDCHF, <code className="font-mono text-xs">10×GBPUSD</code> for EURGBP). Position size adjusts automatically to keep dollar risk constant.
           </li>
-          <li>In news hours, touch probabilities are hidden when rolling calibration error exceeds 3 percentage points.</li>
+          <li>
+            In news hours, touch probabilities are hidden when rolling calibration error exceeds 3 percentage points (currently 1.85 pts across 2024–2025 OOS news hours;{" "}
+            <Link href="/track-record#calibration" className="text-[var(--accent)] hover:underline">
+              see Track record calibration →
+            </Link>
+            ).
+          </li>
         </ul>
       </Card>
     </div>

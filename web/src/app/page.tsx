@@ -1,13 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Clock, ArrowUpRight, AlertTriangle } from "lucide-react";
+import { Clock, ArrowUpRight, AlertTriangle, Star, X } from "lucide-react";
 import { useUIStore } from "@/lib/store";
-import { fetchForecastLatest, fetchStaticStats } from "@/lib/api";
-import { Card, Badge, ActivityBadge, CostChip, Skeleton, Button } from "@/components/ui/primitives";
-import { formatPrice, formatTime } from "@/lib/utils";
+import { fetchForecastLatest, fetchStaticStats, fetchUpcomingEvents } from "@/lib/api";
+import {
+  Card,
+  Badge,
+  ActivityBadge,
+  VerdictBadge,
+  CostChip,
+  Skeleton,
+  Button,
+  InfoTip,
+  AnimatedNumber,
+} from "@/components/ui/primitives";
+import { formatPrice, formatTime, pipSize } from "@/lib/utils";
 
 function Sparkline({ values }: { values?: number[] }) {
   if (!values || values.length < 2) return null;
@@ -25,20 +34,22 @@ function Sparkline({ values }: { values?: number[] }) {
     .join(" ");
   return (
     <svg width={w} height={h} aria-hidden="true" className="overflow-visible">
-      <polyline
-        fill="none"
-        stroke="var(--accent)"
-        strokeWidth="1.5"
-        points={pts}
-      />
+      <polyline fill="none" stroke="var(--accent)" strokeWidth="1.5" points={pts} />
     </svg>
   );
 }
 
 export default function HomePage() {
-  const { horizon, useLocalTime, setSelectedPair } = useUIStore();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const {
+    horizon,
+    useLocalTime,
+    selectedPair,
+    setSelectedPair,
+    watchlist,
+    toggleWatchlist,
+    onboardingDismissed,
+    dismissOnboarding,
+  } = useUIStore();
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["forecast-latest", horizon],
@@ -50,82 +61,104 @@ export default function HomePage() {
     queryFn: fetchStaticStats,
   });
 
+  const { data: upcomingEvents } = useQuery({
+    queryKey: ["upcoming-events"],
+    queryFn: () => fetchUpcomingEvents(3),
+  });
+
   const horizonLabel = horizon === 60 ? "next hour" : `next ${horizon} min`;
 
-  // Extract unique upcoming/recent news from pairs
-  const newsItems = (data?.pairs ?? [])
-    .filter((p) => p.news?.event)
-    .reduce<{ event: string; currency: string; time_utc: string; minutes_to: number; pairs: string[] }[]>(
-      (acc, p) => {
-        const key = `${p.news.event}-${p.news.time_utc}`;
-        const existing = acc.find((x) => `${x.event}-${x.time_utc}` === key);
-        if (existing) {
-          existing.pairs.push(p.pair);
-        } else if (p.news.event && p.news.time_utc) {
-          acc.push({
-            event: p.news.event,
-            currency: p.news.currency ?? "",
-            time_utc: p.news.time_utc,
-            minutes_to: p.news.minutes_to ?? 0,
-            pairs: [p.pair],
-          });
-        }
-        return acc;
-      },
-      []
-    )
-    .slice(0, 3);
-
-  // Best time strip: Wednesday (or latest day) row for EURUSD
+  // W1: Today's UTC weekday (Mon=0..Sun=6) for selected pair
+  const todayUtcDow = (new Date().getUTCDay() + 6) % 7;
   const heatmapToday = (staticStats?.best_time_heatmap ?? [])
-    .filter((r) => r.pair === "EURUSD" && r.dow_num === 2)
+    .filter((r) => r.pair === selectedPair && r.dow_num === todayUtcDow)
     .sort((a, b) => a.utc_hour - b.utc_hour);
+
+  // C1: Sort pairs with watchlist first
+  const sortedPairs = [...(data?.pairs ?? [])].sort((a, b) => {
+    const ai = watchlist.indexOf(a.pair);
+    const bi = watchlist.indexOf(b.pair);
+    if (ai === -1 && bi === -1) return a.pair.localeCompare(b.pair);
+    if (ai === -1) return 1;
+    if (bi === -1) return -1;
+    return ai - bi;
+  });
 
   return (
     <div className="space-y-6">
+      {/* U8: Plain headline */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+        <div className="max-w-2xl">
           <h1 className="text-2xl font-semibold tracking-tight">Market now</h1>
-          <p className="text-sm text-[var(--text-muted)]">
-            Forecasts how much the price may move, not which way.
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            See how far each currency pair is likely to move next, where a stop is safe from normal noise, and when news or costs make trading a bad idea.
           </p>
         </div>
-        <div className="text-xs text-[var(--text-muted)]">
-          Showing <span className="font-medium text-[var(--text)]">90% range</span> (9 in 10 times) for the {horizonLabel}
+        <div className="text-xs text-[var(--text-muted)] flex items-center gap-1.5 shrink-0">
+          <span>
+            Likely range (9 in 10 times) · <strong className="text-[var(--text)]">{horizonLabel}</strong>
+          </span>
+          <InfoTip text="Measured over 2023–2025 out-of-sample hours; 9 in 10 outcomes stay inside these bounds." />
         </div>
       </div>
 
-      {/* News strip */}
-      {mounted && newsItems.length > 0 && (
-        <Card className="flex flex-wrap items-center gap-3 px-4 py-2.5">
-          <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)]">
-            <Clock className="h-3.5 w-3.5 text-[var(--warn)]" />
-            High-impact schedule:
-          </span>
-          {newsItems.map((n) => (
-            <Link
-              key={`${n.event}-${n.time_utc}`}
-              href={`/pair/${n.pairs[0]}`}
-              onClick={() => setSelectedPair(n.pairs[0])}
-              className="inline-flex items-center gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel-raised)] px-2.5 py-1 text-xs hover:border-[var(--accent)]"
+      {/* U5: Skippable 3-step first-visit guide */}
+      {!onboardingDismissed && (
+        <Card className="border-[var(--accent)]/40 bg-[var(--elev-2)] p-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-2">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+                Quick guide (3 steps)
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs text-[var(--text-muted)]">
+                <div>
+                  <strong className="text-[var(--text)]">1. Likely range:</strong> How far price is likely to end up, and the wider stay-within band for stops.
+                </div>
+                <div>
+                  <strong className="text-[var(--text)]">2. Safe stop &amp; size:</strong> On any pair page, pick Long/Short and your risk % to get an exact lot size.
+                </div>
+                <div>
+                  <strong className="text-[var(--text)]">3. Proof:</strong> Every hit-rate claim links directly to live &amp; 2023–2025 results on{" "}
+                  <Link href="/track-record" className="text-[var(--accent)] hover:underline">
+                    Track record
+                  </Link>.
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={dismissOnboarding}
+              aria-label="Dismiss guide"
+              className="text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer shrink-0"
             >
-              <span className="font-semibold text-[var(--warn)]">{n.event}</span>
-              <span className="text-[var(--text-muted)]">
-                {formatTime(n.time_utc, useLocalTime)}
-              </span>
-              <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                ({n.pairs.join(", ")})
-              </span>
-            </Link>
-          ))}
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </Card>
+      )}
+
+      {/* W2: Next 3 scheduled news releases */}
+      {upcomingEvents && upcomingEvents.length > 0 && (
+        <Card className="flex flex-wrap items-center gap-3 px-4 py-2.5">
+          <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--warn)]">
+            <Clock className="h-3.5 w-3.5" />
+            Next scheduled releases
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {upcomingEvents.map((n, idx) => (
+              <Badge key={`${n.time_utc}-${idx}`} variant="warn">
+                {n.currency} {n.event.replace("_", " ")} · {formatTime(n.time_utc, useLocalTime)}
+              </Badge>
+            ))}
+          </div>
         </Card>
       )}
 
       {error && (
-        <Card className="flex items-center justify-between border-[var(--bad)]/50 p-4">
+        <Card className="flex items-center justify-between border-[var(--bad)]/40 p-4">
           <div className="flex items-center gap-2 text-sm text-[var(--bad)]">
             <AlertTriangle className="h-4 w-4" />
-            Could not load latest forecasts.
+            <span>Could not load market forecasts.</span>
           </div>
           <Button size="sm" onClick={() => refetch()}>
             Retry
@@ -133,93 +166,127 @@ export default function HomePage() {
         </Card>
       )}
 
-      {/* Pair cards grid */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {!mounted || isLoading
+      {/* 6 Pair Cards */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {isLoading
           ? Array.from({ length: 6 }).map((_, i) => (
-              <Card key={i} className="space-y-4 p-4">
-                <Skeleton className="h-5 w-24" />
-                <Skeleton className="h-10 w-36" />
-                <Skeleton className="h-6 w-full" />
+              <Card key={i} className="p-4 space-y-3">
+                <Skeleton className="h-5 w-28" />
+                <Skeleton className="h-8 w-40" />
+                <Skeleton className="h-4 w-full" />
               </Card>
             ))
-          : (data?.pairs ?? []).map((p) => (
-              <Link
-                key={p.pair}
-                href={`/pair/${p.pair}`}
-                onClick={() => setSelectedPair(p.pair)}
-                className="group block"
-              >
-                <Card className="h-full p-4 transition-colors group-hover:border-[var(--accent)]">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-base font-semibold">{p.pair}</span>
-                      <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
+          : sortedPairs.map((p) => {
+              const pip = pipSize(p.pair);
+              const lowPrice = p.mid - p.range90_path_dn_pips * pip;
+              const highPrice = p.mid + p.range90_path_up_pips * pip;
+              const inWatch = watchlist.includes(p.pair);
+              const verdict = p.verdict ?? (p.news.in_window || p.cost_share >= 0.25 ? "Wait" : p.cost_share >= 0.15 || p.activity === "Calm" ? "OK" : "Good");
+
+              return (
+                <Card
+                  key={p.pair}
+                  className="p-4 transition-colors hover:-translate-y-0.5 hover:border-[var(--accent)]/60"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <Link
+                      href={`/pair/${p.pair}`}
+                      onClick={() => setSelectedPair(p.pair)}
+                      className="group"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-base font-semibold group-hover:text-[var(--accent)]">
+                          {p.pair}
+                        </span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)] group-hover:text-[var(--accent)]" />
+                      </div>
+                      <div className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
                         {formatPrice(p.pair, p.mid)}
-                      </span>
-                    </div>
+                      </div>
+                    </Link>
                     <div className="flex items-center gap-1.5">
+                      <VerdictBadge verdict={verdict} />
                       <ActivityBadge activity={p.activity} />
-                      <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)] group-hover:text-[var(--accent)]" />
+                      <button
+                        type="button"
+                        onClick={() => toggleWatchlist(p.pair)}
+                        aria-label={inWatch ? `Remove ${p.pair} from watchlist` : `Add ${p.pair} to watchlist`}
+                        className="p-1 text-[var(--text-muted)] hover:text-[var(--warn)] cursor-pointer"
+                      >
+                        <Star className={`h-3.5 w-3.5 ${inWatch ? "fill-[var(--warn)] text-[var(--warn)]" : ""}`} />
+                      </button>
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-baseline justify-between">
-                    <div>
-                      <div className="font-mono text-3xl font-semibold tracking-tight tabular-nums">
-                        ±{p.range90_pips.toFixed(1)} <span className="text-base font-normal text-[var(--text-muted)]">pips</span>
+                  <Link
+                    href={`/pair/${p.pair}`}
+                    onClick={() => setSelectedPair(p.pair)}
+                    className="mt-4 block"
+                  >
+                    <div className="flex items-end justify-between">
+                      <div>
+                        <div className="text-xs text-[var(--text-muted)]">
+                          Likely to end within
+                        </div>
+                        <div className="text-2xl font-semibold tabular-nums">
+                          ±<AnimatedNumber value={p.range90_pips} decimals={1} />{" "}
+                          <span className="text-sm font-normal text-[var(--text-muted)]">pips</span>
+                        </div>
+                        {/* U3: Show prices alongside pips */}
+                        <div className="mt-0.5 font-mono text-xs text-[var(--text-muted)] tabular-nums">
+                          Stay within {formatPrice(p.pair, lowPrice)} – {formatPrice(p.pair, highPrice)}
+                        </div>
                       </div>
-                      <div className="mt-0.5 text-xs text-[var(--text-muted)]">
-                        9 in 10 times · {horizonLabel}
-                      </div>
+                      <Sparkline values={p.sparkline_24} />
                     </div>
-                    <Sparkline values={p.sparkline_24} />
-                  </div>
+                  </Link>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
                     <CostChip costShare={p.cost_share} session={p.session} />
-                    {p.news?.in_window && (
+                    {p.news.in_window && p.news.event && (
                       <Badge variant="warn">News: {p.news.event}</Badge>
                     )}
-                    <span className="ml-auto text-[11px] capitalize text-[var(--text-muted)]">
-                      {p.session.replace("_", " ")}
-                    </span>
+                    {!p.band_5m_ok && (
+                      <Badge variant="warn">Spread wide for 5m — use 15m</Badge>
+                    )}
                   </div>
                 </Card>
-              </Link>
-            ))}
+              );
+            })}
       </div>
 
-      {/* Best time strip */}
-      {mounted && heatmapToday.length > 0 && (
-        <Card className="p-4">
-          <div className="mb-2 flex items-center justify-between">
+      {/* W1: Today's 24-hour best-time strip for selectedPair */}
+      {heatmapToday.length > 0 && (
+        <Card className="p-4 space-y-2">
+          <div className="flex items-center justify-between">
             <h2 className="text-sm font-medium">
-              Best time strip (EUR/USD move-to-spread ratio by UTC hour)
+              Move vs. trading cost today ({selectedPair} · {heatmapToday[0]?.dow} UTC)
             </h2>
             <Link href="/best-time" className="text-xs text-[var(--accent)] hover:underline">
-              Full weekly heatmap →
+              Full week heatmap →
             </Link>
           </div>
           <div className="grid grid-cols-12 gap-1 sm:grid-cols-24">
             {heatmapToday.map((cell) => {
               const r = cell.move_to_spread;
               const bg =
-                r >= 15
-                  ? "bg-[var(--ok)]/25 text-[var(--ok)]"
-                  : r >= 8
-                  ? "bg-[var(--accent)]/20 text-[var(--text)]"
-                  : r >= 4
-                  ? "bg-[var(--panel-raised)] text-[var(--text-muted)]"
-                  : "bg-[var(--bad)]/20 text-[var(--bad)]";
+                r >= 10
+                  ? "bg-[var(--ok)]/75"
+                  : r >= 5
+                  ? "bg-[var(--accent)]/60"
+                  : r >= 3
+                  ? "bg-[var(--warn)]/55"
+                  : "bg-[var(--bad)]/60";
               return (
                 <div
                   key={cell.utc_hour}
                   title={`${String(cell.utc_hour).padStart(2, "0")}:00 UTC · ${r.toFixed(1)}× spread`}
-                  className={`rounded px-1 py-1.5 text-center font-mono text-[10px] tabular-nums ${bg}`}
+                  className="flex flex-col items-center gap-1"
                 >
-                  <div>{String(cell.utc_hour).padStart(2, "0")}</div>
-                  <div className="font-semibold">{r.toFixed(0)}×</div>
+                  <div className={`h-6 w-full rounded-[4px] ${bg}`} />
+                  <span className="text-[10px] text-[var(--text-muted)] tabular-nums">
+                    {cell.utc_hour % 3 === 0 ? cell.utc_hour : ""}
+                  </span>
                 </div>
               );
             })}

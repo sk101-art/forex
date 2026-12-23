@@ -1,0 +1,70 @@
+/* Auto-generated from FastAPI OpenAPI schema (engine/export_openapi.py) */
+export type HorizonMin = 5 | 15 | 60;
+export type DataStatus = "live" | "delayed" | "stale" | "closed" | "replay";
+export type ActivityLevel = "Calm" | "Normal" | "Busy";
+export type VerdictLevel = "Good" | "OK" | "Wait";
+
+export interface NewsInfo {
+  in_window: boolean;
+  event: string | null;
+  currency: string | null;
+  time_utc: string | null;
+  minutes_to: number | null;
+}
+
+export interface TouchProb {
+  k: number;
+  p_up: number;
+  p_dn: number;
+  p_either: number;
+}
+
+export interface PairForecast {
+  pair: string;
+  mid: number;
+  horizon_min: HorizonMin;
+  expected_move_pips: number;
+  range90_pips: number;
+  range90_path_up_pips: number;
+  range90_path_dn_pips: number;
+  range99_path_up_pips: number;
+  range99_path_dn_pips: number;
+  range99_pips: number;
+  atr_range_pips: number;
+  pip_value_usd_per_lot: number;
+  size_pct_of_normal: number;
+  activity: ActivityLevel;
+  verdict?: VerdictLevel;
+  verdict_reason?: string;
+  session: string;
+  spread_pips: number;
+  cost_share: number;
+  news: NewsInfo;
+  touch_probs: TouchProb[];
+  touch_reliable: boolean;
+  band_5m_ok: boolean;
+  sparkline_24?: number[];
+  cov99_news?: number;
+}
+
+export interface ForecastLatestResponse {
+  generated_at: string;
+  model_version: string;
+  data_status: DataStatus;
+  pairs: PairForecast[];
+}
+
+export interface BarPoint {
+  t: number;
+  o: number;
+  h: number;
+  l: number;
+  c: number;
+}
+
+export interface DriftAlert {
+  bucket: string;
+  hit_rate: number;
+  n: number;
+  message: string;
+}

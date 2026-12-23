@@ -2,6 +2,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { HorizonMin } from "./types";
 
+const DEFAULT_WATCHLIST = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCHF", "EURGBP"];
+
 interface UIState {
   selectedPair: string;
   horizon: HorizonMin;
@@ -10,6 +12,8 @@ interface UIState {
   compareAtr: boolean;
   balance: number;
   riskPct: number;
+  watchlist: string[];
+  onboardingDismissed: boolean;
   setSelectedPair: (pair: string) => void;
   setHorizon: (h: HorizonMin) => void;
   toggleTheme: () => void;
@@ -17,6 +21,8 @@ interface UIState {
   toggleCompareAtr: () => void;
   setBalance: (v: number) => void;
   setRiskPct: (v: number) => void;
+  toggleWatchlist: (pair: string) => void;
+  dismissOnboarding: () => void;
 }
 
 export const useUIStore = create<UIState>()(
@@ -29,6 +35,8 @@ export const useUIStore = create<UIState>()(
       compareAtr: true,
       balance: 10000,
       riskPct: 1.0,
+      watchlist: DEFAULT_WATCHLIST,
+      onboardingDismissed: false,
       setSelectedPair: (selectedPair) => set({ selectedPair }),
       setHorizon: (horizon) => set({ horizon }),
       toggleTheme: () =>
@@ -37,6 +45,18 @@ export const useUIStore = create<UIState>()(
       toggleCompareAtr: () => set((s) => ({ compareAtr: !s.compareAtr })),
       setBalance: (balance) => set({ balance: Math.max(100, balance || 100) }),
       setRiskPct: (riskPct) => set({ riskPct: Math.min(10, Math.max(0.1, riskPct || 0.5)) }),
+      toggleWatchlist: (pair) =>
+        set((s) => {
+          const exists = s.watchlist.includes(pair);
+          if (exists && s.watchlist.length > 1) {
+            return { watchlist: s.watchlist.filter((p) => p !== pair) };
+          }
+          if (!exists) {
+            return { watchlist: [...s.watchlist, pair] };
+          }
+          return s;
+        }),
+      dismissOnboarding: () => set({ onboardingDismissed: true }),
     }),
     { name: "fx-move-ui" }
   )
