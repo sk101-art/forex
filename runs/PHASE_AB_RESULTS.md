@@ -221,4 +221,16 @@ Comparing `Online blend + Mondrian ACI` vs `ATR(14)×1.5 (5m)` scaled to match o
 - **Overall (all hours, equal average stop size)**: noise stop-outs drop **6.46%** at `H=60m` (`0.994×` stop ratio) and **4.96%** at `H=15m` (`1.006×` stop ratio).
 - **News hours (widened stop + reduced lot size)**: the model widens stops **2.83×** on average at `H=60m` (`38.17` vs `12.77` pips, `2.99×` at aggregate means) and **2.62×** at `H=15m` (`17.19` vs `6.51` pips), while `size_multiplier` automatically scales position size to **0.399×** (`H=60m`; `0.334×` at aggregate means) and **0.433×** (`H=15m`). Dollar loss per stopped trade remains exactly **$100.00** (`atr_loss_per_stop_usd = $100.0`, `model_loss_per_stop_usd = $100.0`).
 
-- **Updated Output**: `runs/touch_prob_eval_rolling.csv`, `runs/stopout_backtest.csv`
+### E2 & E3 (Engine Fixes): One-Sided Stop-Out Backtest & Expected Loss per 100 Trades (`stopout_backtest.py` → `runs/stopout_backtest_onesided.csv`, 2024–2025 OOS)
+Replaced two-sided `max_exc` with **one-sided** long (`ask_o - min(bid_l) >= stop`) and short (`max(ask_h) - bid_o >= stop`) triggers including spread, and replaced the tautological `model_loss_per_stop` / `atr_loss_per_stop` columns with **expected loss from stop-outs per 100 trades** (`100 × stopout_rate_avg × $100` at equal `$100` risk per trade):
+
+| Horizon | Group | Old 2-Sided (Model vs ATR) | **E2 1-Sided Long / Short / Avg (Model)** | **E2 1-Sided Avg (ATR)** | **E2 Reduction** | **E3 Exp. Loss / 100 Trades (Model vs ATR, $100 risk)** |
+| :---: | :--- | :---: | :---: | ---: | ---: | :---: |
+| 60m | `all` | 22.0% vs 23.5% (-6.5%) | 17.0% / 16.5% / **16.8%** | 16.8% | **+0.8%** | **$1,677 vs $1,679** |
+| 60m | `non_news` | 22.1% vs 22.8% (-3.1%) | 17.2% / 16.7% / **16.9%** | 16.4% | -2.8% | $1,695 vs $1,637 |
+| 60m | **`news`** | 14.2% vs 53.7% (-73.6%) | 8.5% / 8.2% / **8.3%** | **36.4%** | **+77.3%** | **$835 vs $3,636** |
+| 15m | `all` | 20.9% vs 21.9% (-5.0%) | 19.9% / 19.6% / **19.8%** | 20.1% | **+2.3%** | **$1,977 vs $2,011** |
+| 15m | `non_news` | 20.9% vs 21.7% (-3.8%) | 20.0% / 19.7% / **19.8%** | 20.0% | +1.3% | $1,983 vs $1,996 |
+| 15m | **`news`** | 16.7% vs 51.4% (-67.6%) | 11.7% / 11.2% / **11.4%** | **39.6%** | **+72.0%** | **$1,143 vs $3,965** |
+
+- **Updated Output**: `runs/touch_prob_eval_onesided.csv`, `runs/stopout_backtest_onesided.csv`
