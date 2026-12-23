@@ -107,9 +107,9 @@ def eval_touch(H: int, folder: str, lookback_days: int = 365, min_obs: int = 100
 
 
 if __name__ == "__main__":
-    os.makedirs("runs", exist_ok=True)
-    df = pd.concat([eval_touch(60, "real6_h60_ev"), eval_touch(15, "real6_h15_ev")], ignore_index=True)
-    df.to_csv("runs/touch_prob_eval_onesided.csv", index=False)
+    os.makedirs("results/runs", exist_ok=True)
+    df = pd.concat([eval_touch(60, "results/real6_h60_ev"), eval_touch(15, "results/real6_h15_ev")], ignore_index=True)
+    df.to_csv("results/runs/touch_prob_eval_onesided.csv", index=False)
     for H in (60, 15):
         print(f"\n=== E1 ONE-SIDED vs EITHER-SIDE TOUCH PROBABILITY (H={H}m, 2024-2025 OOS, mean across 6 pairs) ===")
         piv = df[df["H"] == H].groupby(["bucket", "k"])[

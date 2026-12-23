@@ -107,9 +107,9 @@ def run_stopout(H: int, folder: str):
 
 
 if __name__ == "__main__":
-    os.makedirs("runs", exist_ok=True)
-    df = pd.concat([run_stopout(60, "real6_h60_ev"), run_stopout(15, "real6_h15_ev")], ignore_index=True)
-    df.to_csv("runs/stopout_backtest_onesided.csv", index=False)
+    os.makedirs("results/runs", exist_ok=True)
+    df = pd.concat([run_stopout(60, "results/real6_h60_ev"), run_stopout(15, "results/real6_h15_ev")], ignore_index=True)
+    df.to_csv("results/runs/stopout_backtest_onesided.csv", index=False)
     for H in (60, 15):
         print(f"\n=== E2/E3 ONE-SIDED STOP-OUT BACKTEST (H={H}m, 2024-2025 OOS, $100 risk/trade) ===")
         sub = df[df["H"] == H]

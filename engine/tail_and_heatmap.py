@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from fx_edge_core import mondrian_aci
 
-oos = pd.read_csv("real6_h60_ev/forecasts_oos.csv")
+oos = pd.read_csv("results/real6_h60_ev/forecasts_oos.csv")
 oos["dt"] = pd.to_datetime(oos["time_utc"], utc=True)
 oos["year"] = oos["dt"].dt.year
 
@@ -27,8 +27,8 @@ for pair, g in oos.groupby("pair"):
         cov99_all=float(np.mean(cov)),
     ))
 tail_df = pd.DataFrame(tail_rows)
-os.makedirs("runs", exist_ok=True)
-tail_df.to_csv("runs/tail99_coverage.csv", index=False)
+os.makedirs("results/runs", exist_ok=True)
+tail_df.to_csv("results/runs/tail99_coverage.csv", index=False)
 print("=== 99% MONDRIAN ACI TAIL BAND (real6_h60_ev, 2024-2025 OOS) ===")
 print(tail_df.round(4).to_string(index=False))
 
