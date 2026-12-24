@@ -22,3 +22,6 @@ web/out/
 # Raw market data & huge full-OOS CSVs (>50-200 MB, reproducible locally)
 download/
 **/forecasts_oos.csv
+
+# Per-origin prediction files (>100 MB); publish as release assets, hash recorded in MANIFEST.json
+results/**/predictions_*.parquet
