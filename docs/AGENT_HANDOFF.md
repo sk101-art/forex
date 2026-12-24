@@ -105,6 +105,34 @@ The validator requires them; the current file has only `time_utc, currency, impa
 - Add columns `scheduled` (1/0) and `time_uncertain` (1/0) if needed; the benchmark ignores extra columns.
 - Validate: `python -m engine.validate_calendar events_2010_2019.csv`. Fix every error; the per-year count check is advisory for years with known changes. Write the explanation for each warning in `docs/CALENDAR_NOTES.md`.
 
+#### T3 update (24 Dec): working sources for the blocked types
+
+Many official sites return 403/404 to scripts without a browser-like `User-Agent`, or build their archive lists with JavaScript. Try in this order, and record the exact URL you used in `source_url`:
+
+| Type | Source | Notes |
+| --- | --- | --- |
+| US_NFP, US_CPI, US_PPI, US_GDP | **ALFRED** (St. Louis Fed vintage archive): `https://api.stlouisfed.org/fred/release/dates?release_id=<id>&realtime_start=2010-01-01&realtime_end=2019-12-31&include_release_dates_with_no_data=true&api_key=<key>&file_type=json`. Release ids: Employment Situation **50**, CPI **10**, PPI **46**, GDP **53** (check each id's name with `/fred/release?release_id=`). Free API key: Sujay registers at fred.stlouisfed.org. | Gives dates only; time is 08:30 New York for all four. Cross-check 3 dates per year against the BLS archive pages (`https://www.bls.gov/bls/news-release/empsit.htm`, `cpi.htm`, `ppi.htm`) using a request with a `User-Agent: forex-research (email)` header, or Sujay opens them in a browser. `stlouisfed.org` is accepted by the validator. |
+| BoJ | `https://www.boj.or.jp/en/mopo/mpmsche_minu/past.htm` (lists 2010–2025 meetings). Decision statement URL pattern `/en/mopo/mpmdeci/state_YYYY/kYYMMDDa.htm` (2011–2014: no `a`). | Announcement time isn't fixed: use the time on the statement if shown; otherwise `local_time` 12:00 Tokyo and `time_uncertain=1`. |
+| ECB | Year pages `https://www.ecb.europa.eu/press/govcdec/mopo/YYYY/html/index.en.html`, or the ECB press release archive filtered to "Monetary policy decisions". | 13:45 CET for 2010–2019. If the page needs JavaScript, Sujay saves it from a browser (File → Save) into `sources/` and you parse the saved HTML. |
+| BoE | Bank Rate decisions and MPC minutes archive on bankofengland.co.uk (one page per decision). | 12:00 London. |
+| UK_CPI | ONS "Consumer price inflation" bulletin, *previous releases* page. | **Time changed during the decade** (09:30 earlier, 07:00 later); use the time on each bulletin and cite it. |
+| SNB | snb.ch monetary policy assessments (quarterly) and press releases. | 09:30 Zurich; add **15 Jan 2015 10:30** with `scheduled=0`. |
+| AU_EMP | ABS Labour Force, Australia (cat. 6202.0) past releases. | 11:30 Sydney. |
+| FOMC, RBA, US_GDP | Already fetched by you. Keep them. | |
+
+Fallback for anything still blocked: Sujay opens the official page in a browser and saves it into `sources/<type>/`; you parse the saved copy and cite the original URL. **Never** use a third-party calendar (Forex Factory, Investing.com) or price spikes to fill gaps.
+
+### T5 update (24 Dec): run H = 15 too, before the freeze
+
+The selection rule pools both horizons, so the H = 15 development run is required before T7. Start it now and let it run (about 1.5–2 hours):
+
+```powershell
+python -m engine.benchmark_v2 --period dev --horizons 15
+python -m engine.report_v2 results/v2_dev
+```
+
+The selection rule was fixed on 24 Dec (see `docs/PROTOCOL_V2.md`, Changelog): `hybrid` is no longer a candidate because its event-hour score is identical to `kernel_tier`'s by construction. On H = 60 alone the candidate is now `kernel_tier`. The final candidate is whatever the report says after H = 15 is added.
+
 ### T4. Build the event tiers from 2020–2022 only
 
 ```powershell

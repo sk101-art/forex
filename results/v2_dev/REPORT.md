@@ -2,11 +2,10 @@
 
 ## Selection rule (PROTOCOL_V2 §6)
 
-- kernel_tier: pooled event-hour Winkler 168.448
-- hybrid: pooled event-hour Winkler 168.448
-- cond_conformal: pooled event-hour Winkler 176.819
+- kernel_tier: event-hour Winkler 168.448, all-hours Winkler 39.0693, coverage 89.94%
+- cond_conformal: event-hour Winkler 176.819, all-hours Winkler 39.2095, coverage 90.01%
 
-**Candidate: hybrid**
+**Candidate: kernel_tier**
 
 ## H = 60 min
 

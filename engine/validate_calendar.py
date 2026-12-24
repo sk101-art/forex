@@ -21,7 +21,9 @@ TYPES = {
     "BoJ": ("JPY", None, "Asia/Tokyo"), "RBA": ("AUD", "14:30", "Australia/Sydney"),
     "AU_EMP": ("AUD", "11:30", "Australia/Sydney"), "SNB": ("CHF", "09:30", "Europe/Zurich"),
 }
-OFFICIAL_HOSTS = ("bls.gov", "bea.gov", "federalreserve.gov", "ecb.europa.eu", "bankofengland.co.uk",
+# alfred.stlouisfed.org / fred.stlouisfed.org: the Federal Reserve Bank of St. Louis vintage archive, which
+# records the publication date of every past US data release.
+OFFICIAL_HOSTS = ("bls.gov", "bea.gov", "federalreserve.gov", "stlouisfed.org", "ecb.europa.eu", "bankofengland.co.uk",
                   "ons.gov.uk", "boj.or.jp", "rba.gov.au", "abs.gov.au", "snb.ch")
 
 

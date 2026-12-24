@@ -15,7 +15,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-CANDIDATES = ("kernel_tier", "hybrid", "cond_conformal")
+# hybrid is NOT a candidate: in event hours it uses exactly kernel_tier's quantile and scale, so its
+# event-hour score is identical by construction (see PROTOCOL_V2 changelog, 24 Dec 2026).
+CANDIDATES = ("kernel_tier", "cond_conformal")
+COVERAGE_GATE = (0.89, 0.91)
 REFERENCE = "mondrian_news"
 SECONDARY = ("spci", "pid", "global_aci", "cond_conformal", "kernel_tier", "hybrid")
 GROUPS = ("all", "event", "calm", "tier0", "tier1", "tier2")
@@ -37,9 +40,29 @@ def pooled(S: dict, method: str, group: str = "event") -> float:
     return num / den if den else float("nan")
 
 
+def pooled_coverage(S: dict, method: str) -> float:
+    num = den = 0.0
+    for summ in S.values():
+        for p, d in summ.items():
+            g = d.get(method, {}).get("all")
+            if g and "cov" in g:
+                num += g["cov"] * g["n"]
+                den += g["n"]
+    return num / den if den else float("nan")
+
+
 def select_candidate(S: dict, candidates=CANDIDATES) -> tuple[str, dict]:
-    scores = {m: pooled(S, m, "event") for m in candidates}
-    best = min(scores, key=lambda m: (np.nan_to_num(scores[m], nan=np.inf), m))
+    """Among candidates whose pooled overall dev coverage is inside the gate, the lowest pooled event-hour
+    Winkler wins; an exact tie is broken by lower pooled all-hours Winkler. If none pass the gate, the
+    one closest to 90% coverage is selected and flagged."""
+    scores = {m: {"event_winkler": pooled(S, m, "event"), "all_winkler": pooled(S, m, "all"),
+                  "coverage": pooled_coverage(S, m)} for m in candidates}
+    ok = [m for m in candidates if COVERAGE_GATE[0] <= scores[m]["coverage"] <= COVERAGE_GATE[1]]
+    if ok:
+        best = min(ok, key=lambda m: (scores[m]["event_winkler"], scores[m]["all_winkler"]))
+    else:
+        best = min(candidates, key=lambda m: abs(scores[m]["coverage"] - 0.90))
+        scores["_flag"] = "no candidate inside the coverage gate"
     return best, scores
 
 
@@ -76,7 +99,9 @@ def report(d: Path, candidate: str | None = None) -> str:
     out = [f"# v2 report: {d.name}", ""]
     best, scores = select_candidate(S)
     out += ["## Selection rule (PROTOCOL_V2 §6)", "",
-            *[f"- {m}: pooled event-hour Winkler {v:.6g}" for m, v in scores.items()],
+            *[f"- {m}: event-hour Winkler {v['event_winkler']:.6g}, all-hours Winkler {v['all_winkler']:.6g}, "
+              f"coverage {100*v['coverage']:.2f}%" for m, v in scores.items() if not m.startswith("_")],
+            *([f"- FLAG: {scores['_flag']}"] if "_flag" in scores else []),
             "", f"**Candidate: {best}**", ""]
     for H, summ in S.items():
         out += [f"## H = {H} min", "", "| Pair | Method | Group | n | Coverage | Width | Winkler |",

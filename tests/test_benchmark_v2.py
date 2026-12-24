@@ -104,11 +104,12 @@ def test_calendar_validator(tmp_path):
 def test_selection_rule_and_primary_test(tmp_path):
     import json
     from engine.report_v2 import select_candidate, primary_test, report
-    S = {60: {"EURUSD": {"kernel_tier": {"event": {"n": 100, "winkler": 9.0}},
-                         "hybrid": {"event": {"n": 100, "winkler": 8.0}},
-                         "cond_conformal": {"event": {"n": 100, "winkler": 10.0}},
-                         "mondrian_news": {"event": {"n": 100, "winkler": 11.0}}}}}
-    assert select_candidate(S)[0] == "hybrid"
+    S = {60: {"EURUSD": {"kernel_tier": {"event": {"n": 100, "winkler": 9.0}, "all": {"n": 900, "winkler": 5.0, "cov": 0.90}},
+                         "hybrid": {"event": {"n": 100, "winkler": 9.0}, "all": {"n": 900, "winkler": 4.0, "cov": 0.885}},
+                         "cond_conformal": {"event": {"n": 100, "winkler": 8.0}, "all": {"n": 900, "winkler": 5.0, "cov": 0.87}},
+                         "mondrian_news": {"event": {"n": 100, "winkler": 11.0}, "all": {"n": 900, "winkler": 5.5, "cov": 0.90}}}}}
+    # cond_conformal has the best event score but fails the coverage gate; hybrid is never a candidate
+    assert select_candidate(S)[0] == "kernel_tier"
     rng = np.random.default_rng(0)
     n = 2000
     t = pd.date_range("2024-01-01", periods=n, freq="h", tz="UTC")
@@ -123,4 +124,4 @@ def test_selection_rule_and_primary_test(tmp_path):
     (d / "summary_h60.json").write_text(json.dumps(S[60]))
     P.to_parquet(d / "predictions_h60.parquet")
     txt = report(d, "hybrid")
-    assert "Candidate: hybrid" in txt and (d / "PRIMARY_TEST.json").exists()
+    assert "Candidate: kernel_tier" in txt and (d / "PRIMARY_TEST.json").exists()

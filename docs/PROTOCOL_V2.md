@@ -54,7 +54,12 @@ The backward holdout tests whether the method transfers to an older period it ha
 
 ## 6. Selection rule (decided now)
 
-On the development period, compute the pooled event-hour Winkler score (all pairs, both horizons) for `kernel_tier`, `hybrid` and `cond_conformal`. **The one with the lowest score is the candidate.** Exactly one candidate goes into each holdout. No other choice is made after seeing development or holdout results.
+On the development period, pooled over all pairs and both horizons, for `kernel_tier` and `cond_conformal`:
+1. keep the candidates whose overall coverage is within 89–91%;
+2. of those, the lowest event-hour Winkler score wins; an exact tie is broken by the lower all-hours Winkler score;
+3. if none pass the coverage gate, the one closest to 90% is selected and flagged in the report.
+
+Exactly one candidate goes into each holdout. No other choice is made after seeing development or holdout results. `hybrid` is reported as a secondary result (it tests SPCI in non-event hours), not as a candidate.
 
 ## 7. Primary test (per holdout)
 
@@ -89,3 +94,7 @@ On the development period, compute the pooled event-hour Winkler score (all pair
 5. A development run (`--period dev`) committed, so the selection rule in section 6 has its input.
 
 The runner refuses to start a holdout if any price file for the holdout period has a modification time earlier than the tag commit, so the record shows the data was downloaded after the freeze.
+
+## Changelog (before the tag)
+
+- **24 Dec 2026, after the development H = 60 run.** The first selection rule compared `kernel_tier`, `hybrid` and `cond_conformal` on event-hour Winkler alone and broke ties alphabetically. In event hours `hybrid` uses exactly `kernel_tier`'s quantile and scale, so the two always tie, and the alphabetical tie-break picked `hybrid` (overall dev coverage 88.5–88.8%, below the gate). This is a construction bug, not a data result. Fix: `hybrid` removed from the candidate set, coverage gate applied at selection, ties broken by all-hours Winkler. This change was made **after** seeing the H = 60 development output, which showed `kernel_tier` at 89.9% coverage; it is disclosed here for that reason. The H = 15 development run had not been made yet.
