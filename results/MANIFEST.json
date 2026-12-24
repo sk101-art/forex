@@ -1,16 +1,16 @@
 {
   "manifest_version": 1,
-  "generated_utc": "2026-12-24T06:55:02Z",
+  "generated_utc": "2026-12-24T06:57:20Z",
   "code": {
-    "git_commit_at_generation": "92ebabc83f031633b3573d4d224a1fe894e5e0db",
+    "git_commit_at_generation": "cbe04c144239b25dbc83d8f7b9e83193b58902d3",
     "note": "Outputs below were produced by fx_vol_lab.py runs before this commit; the lab code path (fit_and_forecast_from_series) is shared with the live API since commit d1ab18d."
   },
   "environment": {
-    "python": "3.11.9",
+    "python": "3.13.18",
     "packages": {
       "numpy": "2.4.6",
       "pandas": "3.1.1",
-      "scikit-learn": "1.8.0",
+      "scikit-learn": "1.10.0",
       "lightgbm": null,
       "scipy": "1.15.3",
       "pyarrow": "26.0.1",
@@ -30,33 +30,33 @@
     "raw_files": {
       "EURUSD": {
         "file": "EURUSD_M1_2020_2025.parquet",
-        "sha256": "77306d2570d958165b834ca5693abc0e93f0c35aa080b9ff84e1ed9ffe93ebe5"
+        "sha256": null
       },
       "GBPUSD": {
         "file": "GBPUSD_M1_2020_2025.parquet",
-        "sha256": "0f10284451941f8f16d8e316bdecb3f29fa4b28bbec7931173f8478c3055e65a"
+        "sha256": null
       },
       "USDJPY": {
         "file": "USDJPY_M1_2020_2025.parquet",
-        "sha256": "7627073f8700edf6ab3bdf32480d6d1fd9db1def7a0283ec717ce974ab561f06"
+        "sha256": null
       },
       "AUDUSD": {
         "file": "AUDUSD_M1_2020_2025.parquet",
-        "sha256": "c04558754ac61671e46d3a46e42dcd7f612ae5f9e5e78e8920885a94b7428b0e"
+        "sha256": null
       },
       "USDCHF": {
         "file": "USDCHF_M1_2020_2025.parquet",
-        "sha256": "887734b58eb1a69a95913b97a8e28f7547d36eae960dabcf7b64016b2b4fc211"
+        "sha256": null
       },
       "EURGBP": {
         "file": "EURGBP_M1_2020_2025.parquet",
-        "sha256": "bc3d4b4e8cd2770a2dff42364e5318ecf9422212701d2a1c7a1b4d2d5e547f4a"
+        "sha256": null
       }
     },
-    "raw_files_present": true,
+    "raw_files_present": false,
     "event_calendar": {
       "file": "events.csv",
-      "sha256": "d43f810c58b58a396d9f55596e7fc05538985e7a06334e68a541d34517a6a6f0",
+      "sha256": "4942e533774c6737c0f3b0bc928943a68ff9394a6b8b7a8acedf4c56bac91a75",
       "count": 707,
       "first_utc": "2020-01-10T13:30:00Z",
       "last_utc": "2025-12-23T13:30:00Z",
@@ -94,27 +94,24 @@
     "command": "python engine/fx_vol_lab.py --pairs download/*_M1_2020_2025.parquet --oos-start 2023-01-01 --horizon {5|15|60} --events events.csv --out results/real6_h{H}_ev"
   },
   "outputs_sha256": {
-    "results\\real6_h60_ev\\forecasts_last90d.csv": "55b7cd346f6a747343be1afeb1936c47fbbd131d0d6f4eb6287f826e1da2de40",
-    "results\\real6_h60_ev\\forecasts_oos.csv": "b99d53f364eaabcde59b5cb8ef49b649023c3fe9247300acf74de38a445fe54c",
-    "results\\real6_h60_ev\\model_table.csv": "71fcd6ba07024bcfc7c3beb03ac412561697771af585fc311b051f2c0b6e3da6",
-    "results\\real6_h60_ev\\summary.json": "991c6bb42c03c655751791fa4010f670224ef93fac68c1414fd098adbc08bcc0",
-    "results\\real6_h15_ev\\forecasts_oos.csv": "c84b975f4f13dd490bd634d9e0ccfa74811ee11b69d93fb6003517171daf17ef",
-    "results\\real6_h15_ev\\model_table.csv": "c3bdddb79e2b9ce6859c2886141c6c98d3c3afcb732f362163d329b076d7ca82",
-    "results\\real6_h15_ev\\summary.json": "e6bd4f354e57bec3d73e5ee9adb0270464e80853a80eeaf152d4cc7752c72f6c",
-    "results\\real6_h5_ev\\forecasts_oos.csv": "796c63493ffd09e7fe14ede48f06c65a6d4079757da3e0257acb427154b69cf1",
-    "results\\real6_h5_ev\\model_table.csv": "b70fe87d005305dd1af4924719dfc9c691a1c5cb58c7d83793a029b5c0eb76f4",
-    "results\\real6_h5_ev\\summary.json": "5f9892c550d1b0a3cf8d54cee34112085213ae3c450c9997317b9491587b2318",
-    "results\\runs\\baselines_retail.csv": "9634536a327c240d08f0b6ace75a5ece95cb1efd70bd67fde839fec0f3885335",
-    "results\\runs\\best_time_heatmap.csv": "0c3048922fc98e2a718c053e09bd69cc19da3d76a1769d0aeff10190a29d1d94",
-    "results\\runs\\bootstrap_cis.csv": "a685131e3c3133ee2b207068793627b634f4b48259b769ae3bd2e48d3a30f257",
-    "results\\runs\\stopout_backtest.csv": "32772134c88b9e1af5420740fbb7c6438784bb105b227052fbc3dce1102c5d75",
-    "results\\runs\\stopout_backtest_onesided.csv": "ddf32a89195370ee711d1d0fb186a6224dca38a0a10f2f7a769f3c04e9bd8506",
-    "results\\runs\\tail99_coverage.csv": "0daeff3447be466cd1c0de76a1f2e0f67bc7c5d0c650c680405b6836911b4b10",
-    "results\\runs\\touch_prob_eval.csv": "18d12c37861119f90fa73f67563bd4baf74d268395ab579168a4ef4abe5b49dd",
-    "results\\runs\\touch_prob_eval_onesided.csv": "b5d1db06c365d66ecc3cc325000293375c35b8d7f14fb1203898f24f22dda2c2",
-    "results\\runs\\touch_prob_eval_rolling.csv": "65cff600347330a51a668d0fcadebcccd30565c998c95cfd1f59b65978157e78",
-    "results\\runs\\HEADLINE.md": "9ab233fa7eddeb61d91dcc2f98212a8543975c81a136675a6e76cc680283aa54",
-    "events.csv": "d43f810c58b58a396d9f55596e7fc05538985e7a06334e68a541d34517a6a6f0"
+    "results/real6_h60_ev/forecasts_last90d.csv": "950605a69762d8c85f41bd59c4d5f99e643833ba053fcba6d590e9feb5868791",
+    "results/real6_h60_ev/model_table.csv": "584785a9d9da95e425de9fcd26888d91751e7ad0005775652c01459fc4e62234",
+    "results/real6_h60_ev/summary.json": "544357f51fde231ca13fbe8e52427785afee980eca8ee2a4331e51ed11cc17fe",
+    "results/real6_h15_ev/model_table.csv": "7c1fefacf1e54907c08801bce05730026121ca2da59aa96d34036c22365739a1",
+    "results/real6_h15_ev/summary.json": "71818515406dd9c0b6b7befe7b53b529272d589ba40c903a07802dbb719386e0",
+    "results/real6_h5_ev/model_table.csv": "9659b26d36b8fb3eb7dddc9647445c755c13c5b247bd4386f51b9948baf8a62b",
+    "results/real6_h5_ev/summary.json": "876cbec63926590f44f16f6214a0ed6df53219f6cf4864fa8f8fd31d57022716",
+    "results/runs/baselines_retail.csv": "5f5e89162fd9108cd1d1cd328706750241113cdbd775b3043ac1761d55732adc",
+    "results/runs/best_time_heatmap.csv": "5ec035297d233d57ff27df2978e8ca2d1d3a35546800136514991ef9afeae2ce",
+    "results/runs/bootstrap_cis.csv": "33afcd242a87694ef887eb20268f3f23f4a3433f77406804ece7df40aa8caf63",
+    "results/runs/stopout_backtest.csv": "b29c88ec38faff7b2a8f91feba0b41e4ae11d92fb54b07e20aec92ace7b06c41",
+    "results/runs/stopout_backtest_onesided.csv": "1f5fd3af655f35abfff5e2a6278a56a4899611a498d171d72bff6edb8886e536",
+    "results/runs/tail99_coverage.csv": "fac7100e247ccf089ed5de15266d6ba43bacc373435724517421210357e71f55",
+    "results/runs/touch_prob_eval.csv": "344c0ac50607506a6722871cd64c6132397c179640a558402d160db947060f65",
+    "results/runs/touch_prob_eval_onesided.csv": "d16f2382dd1f7d09a069d893cb132c5e15b196b620f777786d4a606f16380ed2",
+    "results/runs/touch_prob_eval_rolling.csv": "d74e6f0fba8ab5f2361cd0ccb23d42b2909d25be5431087150a8fb789e85c915",
+    "results/runs/HEADLINE.md": "64a2b39337e29538cc6eb1eb61625dbd6211e937a008d8ee73a54d08f086f0e8",
+    "events.csv": "4942e533774c6737c0f3b0bc928943a68ff9394a6b8b7a8acedf4c56bac91a75"
   },
   "audit": {
     "without_raw_data": "python -m engine.report_from_summaries --check recomputes results/runs/HEADLINE.md from the committed summary.json files.",
