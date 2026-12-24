@@ -10,3 +10,5 @@
 ## Crossed bars removed
 
 (paste the script output here)
+
+EURUSD 0, GBPUSD 0, USDJPY 0, AUDUSD 1,897 of 4,417,577 (0.0429%), USDCHF 0, EURGBP 0.
