@@ -1,0 +1,224 @@
+{
+ "frozen_tag": "freeze-v2",
+ "frozen_commit": "b4a76d7",
+ "protocol": "docs/PROTOCOL_V2.md",
+ "backward": {
+  "label": "Backward holdout (locked)",
+  "fit": "2010\u20132013",
+  "scored": "2014\u20132019",
+  "primary": {
+   "candidate": "kernel_tier",
+   "reference": "mondrian_news",
+   "event_days": 514,
+   "event_origins": 4081,
+   "winkler_change_pct": -12.472299178805013,
+   "ci95": [
+    -16.41279933165388,
+    -8.423036956979507
+   ],
+   "overall_coverage": 0.900046121716727,
+   "success": true
+  },
+  "secondary": {
+   "spci": {
+    "candidate": "spci",
+    "reference": "mondrian_news",
+    "event_days": 514,
+    "event_origins": 4081,
+    "winkler_change_pct": 21.390782205517176,
+    "ci95": [
+     12.804945636227222,
+     29.704544700441357
+    ],
+    "overall_coverage": 0.8881472540628593,
+    "success": false
+   },
+   "pid": {
+    "candidate": "pid",
+    "reference": "mondrian_news",
+    "event_days": 514,
+    "event_origins": 4081,
+    "winkler_change_pct": 21.736045275590897,
+    "ci95": [
+     12.874530020415097,
+     30.359838936429078
+    ],
+    "overall_coverage": 0.9000211428372618,
+    "success": false
+   },
+   "global_aci": {
+    "candidate": "global_aci",
+    "reference": "mondrian_news",
+    "event_days": 514,
+    "event_origins": 4081,
+    "winkler_change_pct": 20.004212028470537,
+    "ci95": [
+     11.242234580724125,
+     28.525822024213916
+    ],
+    "overall_coverage": 0.9000407690996988,
+    "success": false
+   },
+   "cond_conformal": {
+    "candidate": "cond_conformal",
+    "reference": "mondrian_news",
+    "event_days": 514,
+    "event_origins": 4081,
+    "winkler_change_pct": 1.9563636260250483,
+    "ci95": [
+     -2.931339886041999,
+     7.563497315578589
+    ],
+    "overall_coverage": 0.9000425533053749,
+    "success": false
+   },
+   "hybrid": {
+    "candidate": "hybrid",
+    "reference": "mondrian_news",
+    "event_days": 514,
+    "event_origins": 4081,
+    "winkler_change_pct": -12.472299178805013,
+    "ci95": [
+     -16.463616570737116,
+     -8.422703197685193
+    ],
+    "overall_coverage": 0.8880598279847308,
+    "success": false
+   }
+  },
+  "per_pair": [
+   {
+    "pair": "EURUSD",
+    "H": 60,
+    "event_n": 387,
+    "change_pct": -12.6,
+    "cov_event_kernel": 0.9044,
+    "cov_event_current": 0.9173,
+    "tier0_n": 48,
+    "cov_tier0_kernel": 0.8542,
+    "cov_tier0_current": 0.6667
+   },
+   {
+    "pair": "GBPUSD",
+    "H": 60,
+    "event_n": 394,
+    "change_pct": -14.7,
+    "cov_event_kernel": 0.9213,
+    "cov_event_current": 0.9188,
+    "tier0_n": 48,
+    "cov_tier0_kernel": 0.8958,
+    "cov_tier0_current": 0.7083
+   },
+   {
+    "pair": "USDJPY",
+    "H": 60,
+    "event_n": 395,
+    "change_pct": -8.4,
+    "cov_event_kernel": 0.9139,
+    "cov_event_current": 0.9241,
+    "tier0_n": 48,
+    "cov_tier0_kernel": 0.8333,
+    "cov_tier0_current": 0.7292
+   },
+   {
+    "pair": "AUDUSD",
+    "H": 60,
+    "event_n": 401,
+    "change_pct": -16.5,
+    "cov_event_kernel": 0.8903,
+    "cov_event_current": 0.8978,
+    "tier0_n": 114,
+    "cov_tier0_kernel": 0.9035,
+    "cov_tier0_current": 0.7632
+   },
+   {
+    "pair": "USDCHF",
+    "H": 60,
+    "event_n": 359,
+    "change_pct": -12.6,
+    "cov_event_kernel": 0.9109,
+    "cov_event_current": 0.922,
+    "tier0_n": 48,
+    "cov_tier0_kernel": 0.875,
+    "cov_tier0_current": 0.6667
+   },
+   {
+    "pair": "EURGBP",
+    "H": 60,
+    "event_n": 98,
+    "change_pct": -0.0,
+    "cov_event_kernel": 0.8776,
+    "cov_event_current": 0.8776
+   },
+   {
+    "pair": "EURUSD",
+    "H": 15,
+    "event_n": 387,
+    "change_pct": -13.8,
+    "cov_event_kernel": 0.8941,
+    "cov_event_current": 0.907,
+    "tier0_n": 48,
+    "cov_tier0_kernel": 0.8333,
+    "cov_tier0_current": 0.7292
+   },
+   {
+    "pair": "GBPUSD",
+    "H": 15,
+    "event_n": 394,
+    "change_pct": -12.2,
+    "cov_event_kernel": 0.901,
+    "cov_event_current": 0.9162,
+    "tier0_n": 48,
+    "cov_tier0_kernel": 0.9167,
+    "cov_tier0_current": 0.7083
+   },
+   {
+    "pair": "USDJPY",
+    "H": 15,
+    "event_n": 395,
+    "change_pct": -11.2,
+    "cov_event_kernel": 0.8911,
+    "cov_event_current": 0.919,
+    "tier0_n": 48,
+    "cov_tier0_kernel": 0.8333,
+    "cov_tier0_current": 0.7292
+   },
+   {
+    "pair": "AUDUSD",
+    "H": 15,
+    "event_n": 401,
+    "change_pct": -15.4,
+    "cov_event_kernel": 0.8853,
+    "cov_event_current": 0.8978,
+    "tier0_n": 114,
+    "cov_tier0_kernel": 0.8947,
+    "cov_tier0_current": 0.7544
+   },
+   {
+    "pair": "USDCHF",
+    "H": 15,
+    "event_n": 359,
+    "change_pct": -13.3,
+    "cov_event_kernel": 0.9164,
+    "cov_event_current": 0.9081,
+    "tier0_n": 48,
+    "cov_tier0_kernel": 0.8958,
+    "cov_tier0_current": 0.6458
+   },
+   {
+    "pair": "EURGBP",
+    "H": 15,
+    "event_n": 111,
+    "change_pct": 0.0,
+    "cov_event_kernel": 0.8649,
+    "cov_event_current": 0.8649
+   }
+  ]
+ },
+ "forward": {
+  "label": "Forward holdout (locked)",
+  "scored": "2026",
+  "status": "pending: runs once in January 2027"
+ },
+ "repo": "https://github.com/sk101-art/forex"
+}

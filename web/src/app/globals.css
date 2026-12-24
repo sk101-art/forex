@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+:root {
+  --font-sans: "Inter Variable";
+  --font-mono: "JetBrains Mono Variable";
+}
+
 :root,
 .dark {
   --bg: #0B0D10;

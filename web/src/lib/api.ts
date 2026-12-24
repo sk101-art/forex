@@ -11,12 +11,15 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "";
 
 export const IS_REPLAY_MODE = !API_BASE;
 
+// Prefix for files in public/ when the site is served under a sub-path (GitHub Pages: /forex).
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export async function fetchForecastLatest(
   horizon: HorizonMin
 ): Promise<ForecastLatestResponse> {
   const url = API_BASE
     ? `${API_BASE}/v1/forecast/latest?horizon=${horizon}`
-    : `/mock/forecast_latest_h${horizon}.json`;
+    : `${BASE_PATH}/mock/forecast_latest_h${horizon}.json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Failed to load forecast (h=${horizon})`);
   return res.json();
@@ -28,21 +31,21 @@ export async function fetchBars(
 ): Promise<BarPoint[]> {
   const url = API_BASE
     ? `${API_BASE}/v1/bars/${pair}?tf=${tf}&limit=500`
-    : `/mock/bars_${pair}_${tf}.json`;
+    : `${BASE_PATH}/mock/bars_${pair}_${tf}.json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Failed to load bars for ${pair}`);
   return res.json();
 }
 
 export async function fetchTrackRecord(): Promise<TrackRecordResponse> {
-  const url = API_BASE ? `${API_BASE}/v1/track-record` : "/mock/track_record.json";
+  const url = API_BASE ? `${API_BASE}/v1/track-record` : `${BASE_PATH}/mock/track_record.json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error("Failed to load track record");
   return res.json();
 }
 
 export async function fetchStaticStats(): Promise<StaticStatsResponse> {
-  const url = API_BASE ? `${API_BASE}/v1/stats` : "/mock/stats_static.json";
+  const url = API_BASE ? `${API_BASE}/v1/stats` : `${BASE_PATH}/mock/stats_static.json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error("Failed to load static stats");
   return res.json();

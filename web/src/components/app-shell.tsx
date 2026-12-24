@@ -16,6 +16,7 @@ import {
   Search,
   Sun,
   X,
+  FlaskConical,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useUIStore } from "@/lib/store";
@@ -27,6 +28,7 @@ import type { HorizonMin } from "@/lib/types";
 const NAV = [
   { href: "/", label: "Market now", shortLabel: "Market", icon: LayoutGrid },
   { href: "/pair/EURUSD", label: "Pair view", shortLabel: "Pair", icon: CandlestickChart },
+  { href: "/results", label: "Frozen test", shortLabel: "Result", icon: FlaskConical },
   { href: "/track-record", label: "Track record", shortLabel: "Proof", icon: BarChart3 },
   { href: "/best-time", label: "Best time", shortLabel: "Hours", icon: Clock },
   { href: "/alerts", label: "Alerts", shortLabel: "Alerts", icon: Bell },

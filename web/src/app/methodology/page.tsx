@@ -22,7 +22,7 @@ export default function MethodologyPage() {
         <h2 className="text-base font-medium">Model & Calibration</h2>
         <ul className="list-disc space-y-2 pl-5 text-[var(--text-muted)]">
           <li>
-            <strong className="text-[var(--text)]">What you are seeing:</strong> a historical replay with data through 31 Dec 2025, not a live feed. The research runs and the live API call the same model code (<code className="font-mono text-xs">fit_and_forecast_from_series</code> in <code className="font-mono text-xs">fx_vol_lab.py</code>), and a test checks they agree to 1e-6. Results from 2023–2025 were also used while designing the method; the untouched test is a 2026 holdout, not yet run.
+            <strong className="text-[var(--text)]">What you are seeing:</strong> a historical replay with data through 31 Dec 2025, not a live feed. The research runs and the live API call the same model code (<code className="font-mono text-xs">fit_and_forecast_from_series</code> in <code className="font-mono text-xs">fx_vol_lab.py</code>), and a test checks they agree to 1e-6. Results from 2023–2025 were also used while designing the method. The event-time method was then frozen (tag freeze-v2) and tested once on untouched 2014–2019 data: news-hour interval score −12.5% (95% interval −16.4% to −8.4%) at 90.0% coverage. See the Frozen test page. A second frozen test on 2026 runs in January 2027.
           </li>
           <li>
             <strong className="text-[var(--text)]">Point volatility forecast (Online blend):</strong> causally combines gradient-boosted trees (GBM), rolling HAR-X, static HAR, Panel HAR-X, and seasonal EWMA using exponentially weighted QLIKE performance weights updated strictly out-of-sample.
