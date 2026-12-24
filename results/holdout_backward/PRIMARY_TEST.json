@@ -1,0 +1,82 @@
+{
+  "primary": {
+    "candidate": "kernel_tier",
+    "reference": "mondrian_news",
+    "event_days": 514,
+    "event_origins": 4081,
+    "winkler_change_pct": -12.472299178805013,
+    "ci95": [
+      -16.41279933165388,
+      -8.423036956979507
+    ],
+    "overall_coverage": 0.900046121716727,
+    "success": true
+  },
+  "secondary": {
+    "spci": {
+      "candidate": "spci",
+      "reference": "mondrian_news",
+      "event_days": 514,
+      "event_origins": 4081,
+      "winkler_change_pct": 21.390782205517176,
+      "ci95": [
+        12.804945636227222,
+        29.704544700441357
+      ],
+      "overall_coverage": 0.8881472540628593,
+      "success": false
+    },
+    "pid": {
+      "candidate": "pid",
+      "reference": "mondrian_news",
+      "event_days": 514,
+      "event_origins": 4081,
+      "winkler_change_pct": 21.736045275590897,
+      "ci95": [
+        12.874530020415097,
+        30.359838936429078
+      ],
+      "overall_coverage": 0.9000211428372618,
+      "success": false
+    },
+    "global_aci": {
+      "candidate": "global_aci",
+      "reference": "mondrian_news",
+      "event_days": 514,
+      "event_origins": 4081,
+      "winkler_change_pct": 20.004212028470537,
+      "ci95": [
+        11.242234580724125,
+        28.525822024213916
+      ],
+      "overall_coverage": 0.9000407690996988,
+      "success": false
+    },
+    "cond_conformal": {
+      "candidate": "cond_conformal",
+      "reference": "mondrian_news",
+      "event_days": 514,
+      "event_origins": 4081,
+      "winkler_change_pct": 1.9563636260250483,
+      "ci95": [
+        -2.931339886041999,
+        7.563497315578589
+      ],
+      "overall_coverage": 0.9000425533053749,
+      "success": false
+    },
+    "hybrid": {
+      "candidate": "hybrid",
+      "reference": "mondrian_news",
+      "event_days": 514,
+      "event_origins": 4081,
+      "winkler_change_pct": -12.472299178805013,
+      "ci95": [
+        -16.463616570737116,
+        -8.422703197685193
+      ],
+      "overall_coverage": 0.8880598279847308,
+      "success": false
+    }
+  }
+}
