@@ -125,3 +125,12 @@ def test_selection_rule_and_primary_test(tmp_path):
     P.to_parquet(d / "predictions_h60.parquet")
     txt = report(d, "hybrid")
     assert "Candidate: kernel_tier" in txt and (d / "PRIMARY_TEST.json").exists()
+
+
+def test_unscheduled_events_never_reach_the_forecaster(tmp_path, monkeypatch):
+    import engine.benchmark_v2 as b
+    pd.DataFrame({"time_utc": ["2015-01-15T09:30:00Z", "2015-03-19T08:30:00Z"], "currency": ["CHF", "CHF"],
+                  "event": ["SNB", "SNB"], "scheduled": [0, 1]}).to_csv(tmp_path / "e.csv", index=False)
+    monkeypatch.setattr(b, "ROOT", tmp_path)
+    ev = b.load_events(["e.csv"])
+    assert len(ev) == 1 and ev["t"].iloc[0].month == 3

@@ -41,8 +41,13 @@ TIERS_FILE = ROOT / "results/v2_dev/event_tiers.csv"
 METHODS = ["global_aci", "mondrian_news", "pid", "spci", "kernel_tier", "cond_conformal", "hybrid"]
 
 
-def load_events(files):
+def load_events(files, scheduled_only: bool = True):
+    """Load calendars. Unscheduled events (scheduled == 0, e.g. the SNB floor removal on 15 Jan 2015) are
+    NOT known before they happen, so they are dropped from anything the forecaster sees. They stay in the
+    calendar files for diagnostics only."""
     ev = pd.concat([pd.read_csv(ROOT / f) for f in files], ignore_index=True)
+    if scheduled_only and "scheduled" in ev.columns:
+        ev = ev[ev["scheduled"].fillna(1).astype(int) == 1]
     ev["t"] = pd.to_datetime(ev["time_utc"], utc=True)
     return ev.sort_values("t", kind="stable").reset_index(drop=True)
 

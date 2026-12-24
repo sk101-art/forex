@@ -133,6 +133,19 @@ python -m engine.report_v2 results/v2_dev
 
 The selection rule was fixed on 24 Dec (see `docs/PROTOCOL_V2.md`, Changelog): `hybrid` is no longer a candidate because its event-hour score is identical to `kernel_tier`'s by construction. On H = 60 alone the candidate is now `kernel_tier`. The final candidate is whatever the report says after H = 15 is added.
 
+#### T3 final (24 Dec): what's done and what's left
+
+Done by Claude, committed: `sources/calendar_raw/events_2010_2019_RBA_ECB_SNB.csv` (RBA 110, ECB 100, SNB 40 scheduled + 3 unscheduled), validated `OK`. **Do not refetch these.**
+
+Left for you, then merge everything into `events_2010_2019.csv`:
+- US_NFP, US_CPI, US_PPI, US_GDP: from your ALFRED pull, 08:30 America/New_York, `scheduled=1`.
+- FOMC: from `fomc_historical_year.htm` (statement time 14:00 New York; 2011–2014 press-conference meetings released the statement at 12:30, so use the time given per meeting).
+- BoJ: from `past.htm`, `time_uncertain=1` unless the statement shows a time; `local_time` 12:00 Tokyo when uncertain.
+- BoE: `Bank-Rate.asp` lists **changes only**, not every meeting. Use the official MPC voting history spreadsheet on bankofengland.co.uk (search the site for "MPC voting history"), which lists every meeting date; 12:00 London (2015-08 onward "Super Thursday" releases were still 12:00).
+- **UK_CPI and AU_EMP are excluded from the backward calendar** (see PROTOCOL_V2 changelog). Don't build them.
+- Columns: `time_utc,currency,event,local_time,tz,source_url,scheduled,time_uncertain`. Sort by `time_utc`.
+- `python -m engine.validate_calendar events_2010_2019.csv` must print `OK` (per-year count warnings for UK_CPI/AU_EMP are expected; note them in `docs/CALENDAR_NOTES.md`).
+
 ### T4. Build the event tiers from 2020–2022 only
 
 ```powershell
